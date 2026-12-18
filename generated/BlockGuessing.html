@@ -1,0 +1,728 @@
+<!doctype html><meta charset="utf-8"><title>BlockGuessing.lean</title><style>body{margin:2em;font:16px/1.6 system-ui}a{color:#075d74}span:target{background:#ffedab}span{scroll-margin:4em}pre{line-height:1.55}</style><h1>BlockGuessing.lean</h1><p>SHA-256 cb488dd8831484bf8b0f5c471b0fd6b564e92a613ecdc622824aee9e57d9ca52</p><nav><a href="#L41">Guess.pairs</a> · <a href="#L494">Words.guessing</a> · <a href="#L48">Guess.certificate</a> · <a href="#L107">Guess.allLengths</a> · <a href="#L260">Guess.interleave</a> · <a href="#L169">Guess.cutoff</a> · <a href="#L388">History.gain</a> · <a href="#L578">Gap.products</a> · <a href="#L523">Extract.maximum</a> · <a href="#L296">Parity.biases</a> · <a href="#L316">Parity.powers</a> · <a href="#L539">Extract.rounding</a> · <a href="#L560">Extract.cutoffs</a> · <a href="#L569">Extract.rates</a> · <a href="#L323">Parity.threshold</a> · <a href="#L419">Rates.edges</a> · <a href="#L709">Sharp.ratio</a></nav><pre><span id="L1"><a href="#L1">   1</a>  import Std</span>
+<span id="L2"><a href="#L2">   2</a>  </span>
+<span id="L3"><a href="#L3">   3</a>  /-! Exact calculations for Finite-Block Min-Entropy under Time Reversal.</span>
+<span id="L4"><a href="#L4">   4</a>      All probabilities are represented by integer numerators. -/</span>
+<span id="L5"><a href="#L5">   5</a>  namespace Guess</span>
+<span id="L6"><a href="#L6">   6</a>  </span>
+<span id="L7"><a href="#L7">   7</a>  /-- Entries in binary order, from 000 to 111. -/</span>
+<span id="L8"><a href="#L8">   8</a>  structure V where</span>
+<span id="L9"><a href="#L9">   9</a>    a : Nat</span>
+<span id="L10"><a href="#L10">  10</a>    b : Nat</span>
+<span id="L11"><a href="#L11">  11</a>    c : Nat</span>
+<span id="L12"><a href="#L12">  12</a>    d : Nat</span>
+<span id="L13"><a href="#L13">  13</a>    e : Nat</span>
+<span id="L14"><a href="#L14">  14</a>    f : Nat</span>
+<span id="L15"><a href="#L15">  15</a>    g : Nat</span>
+<span id="L16"><a href="#L16">  16</a>    h : Nat</span>
+<span id="L17"><a href="#L17">  17</a>    deriving DecidableEq</span>
+<span id="L18"><a href="#L18">  18</a>  </span>
+<span id="L19"><a href="#L19">  19</a>  def scale (s : Nat) (x : V) : V :=</span>
+<span id="L20"><a href="#L20">  20</a>    ⟨s*x.a, s*x.b, s*x.c, s*x.d, s*x.e, s*x.f, s*x.g, s*x.h⟩</span>
+<span id="L21"><a href="#L21">  21</a>  </span>
+<span id="L22"><a href="#L22">  22</a>  def total (x : V) := x.a+x.b+x.c+x.d+x.e+x.f+x.g+x.h</span>
+<span id="L23"><a href="#L23">  23</a>  </span>
+<span id="L24"><a href="#L24">  24</a>  /-- Equation (6). The second row of four entries has oldest bit one. -/</span>
+<span id="L25"><a href="#L25">  25</a>  def step (rev : Bool) (x : V) : V :=</span>
+<span id="L26"><a href="#L26">  26</a>    let b := if rev then 24 else 3</span>
+<span id="L27"><a href="#L27">  27</a>    let c := if rev then 3 else 24</span>
+<span id="L28"><a href="#L28">  28</a>    ⟨max (31*x.a) (20*x.b), max (b*x.c) ((51-b)*x.d),</span>
+<span id="L29"><a href="#L29">  29</a>     max (c*x.e) ((51-c)*x.f), max (13*x.g) (38*x.h),</span>
+<span id="L30"><a href="#L30">  30</a>     max (31*x.b) (20*x.a), max (b*x.d) ((51-b)*x.c),</span>
+<span id="L31"><a href="#L31">  31</a>     max (c*x.f) ((51-c)*x.e), max (13*x.h) (38*x.g)⟩</span>
+<span id="L32"><a href="#L32">  32</a>  </span>
+<span id="L33"><a href="#L33">  33</a>  def v (rev : Bool) : Nat → V</span>
+<span id="L34"><a href="#L34">  34</a>    | 0 =&gt; ⟨1,1,1,1,1,1,1,1⟩</span>
+<span id="L35"><a href="#L35">  35</a>    | n+1 =&gt; step rev (v rev n)</span>
+<span id="L36"><a href="#L36">  36</a>  </span>
+<span id="L37"><a href="#L37">  37</a>  def sum (rev : Bool) (n : Nat) := total (v rev n)</span>
+<span id="L38"><a href="#L38">  38</a>  def base (n : Nat) := 8 * 36^n</span>
+<span id="L39"><a href="#L39">  39</a>  </span>
+<span id="L40"><a href="#L40">  40</a>  /-- The group maxima in Section 3.1, in context order. -/</span>
+<span id="L41"><a href="#L41">  41</a>  theorem pairs :</span>
+<span id="L42"><a href="#L42">  42</a>      v false 2 = ⟨961,1824,1296,1444,1488,1296,1152,1026⟩ ∧</span>
+<span id="L43"><a href="#L43">  43</a>      v true 2 = ⟨961,1152,1296,1444,837,1296,1488,1824⟩ ∧</span>
+<span id="L44"><a href="#L44">  44</a>      sum false 2 = 10487 ∧ base 2 = 10368 ∧ sum true 2 = 10298 := by</span>
+<span id="L45"><a href="#L45">  45</a>    decide +kernel</span>
+<span id="L46"><a href="#L46">  46</a>  </span>
+<span id="L47"><a href="#L47">  47</a>  /-- lem:integer. Cross multiplication keeps all comparisons exact. -/</span>
+<span id="L48"><a href="#L48">  48</a>  theorem certificate :</span>
+<span id="L49"><a href="#L49">  49</a>      v false 22 = scale (36^2) (v false 20) ∧</span>
+<span id="L50"><a href="#L50">  50</a>      v true 36 = scale (36^2) (v true 34) ∧</span>
+<span id="L51"><a href="#L51">  51</a>      (∀ i : Fin 20, 153876607 * base (i.val+2) ≤ 153055008 * sum false (i.val+2)) ∧</span>
+<span id="L52"><a href="#L52">  52</a>      (∀ i : Fin 34, 5184 * sum true (i.val+2) ≤ 5149 * base (i.val+2)) ∧</span>
+<span id="L53"><a href="#L53">  53</a>      153876607 * base 21 = 153055008 * sum false 21 ∧</span>
+<span id="L54"><a href="#L54">  54</a>      5184 * sum true 2 = 5149 * base 2 ∧</span>
+<span id="L55"><a href="#L55">  55</a>      201 * 153055008 &lt; 200 * 153876607 ∧ 200 * 5149 &lt; 199 * 5184 := by</span>
+<span id="L56"><a href="#L56">  56</a>    set_option maxRecDepth 8192 in</span>
+<span id="L57"><a href="#L57">  57</a>      set_option maxHeartbeats 4000000 in</span>
+<span id="L58"><a href="#L58">  58</a>        decide +kernel</span>
+<span id="L59"><a href="#L59">  59</a>  </span>
+<span id="L60"><a href="#L60">  60</a>  theorem distribute (s a b : Nat) : max (s*a) (s*b) = s * max a b := by</span>
+<span id="L61"><a href="#L61">  61</a>    rcases Nat.le_total a b with h | h</span>
+<span id="L62"><a href="#L62">  62</a>    · rw [Nat.max_eq_right h, Nat.max_eq_right (Nat.mul_le_mul_left s h)]</span>
+<span id="L63"><a href="#L63">  63</a>    · rw [Nat.max_eq_left h, Nat.max_eq_left (Nat.mul_le_mul_left s h)]</span>
+<span id="L64"><a href="#L64">  64</a>  </span>
+<span id="L65"><a href="#L65">  65</a>  theorem homogeneous (r : Bool) (s : Nat) (x : V) :</span>
+<span id="L66"><a href="#L66">  66</a>      step r (scale s x) = scale s (step r x) := by</span>
+<span id="L67"><a href="#L67">  67</a>    have move (a b u w : Nat) : max (a*(s*u)) (b*(s*w)) = s * max (a*u) (b*w) := by</span>
+<span id="L68"><a href="#L68">  68</a>      rw [Nat.mul_left_comm a s, Nat.mul_left_comm b s, distribute]</span>
+<span id="L69"><a href="#L69">  69</a>    simp only [step, scale, move]</span>
+<span id="L70"><a href="#L70">  70</a>  </span>
+<span id="L71"><a href="#L71">  71</a>  theorem totalScale (s : Nat) (x : V) : total (scale s x) = s * total x := by</span>
+<span id="L72"><a href="#L72">  72</a>    simp only [total, scale, Nat.mul_add]</span>
+<span id="L73"><a href="#L73">  73</a>  </span>
+<span id="L74"><a href="#L74">  74</a>  /-- From a single return, all subsequent vectors have the same two-step scaling. -/</span>
+<span id="L75"><a href="#L75">  75</a>  theorem propagate (r : Bool) (t : Nat) (h : v r (t+2) = scale (36^2) (v r t))</span>
+<span id="L76"><a href="#L76">  76</a>      (n : Nat) (hn : t ≤ n) : v r (n+2) = scale (36^2) (v r n) := by</span>
+<span id="L77"><a href="#L77">  77</a>    obtain ⟨m, rfl⟩ := Nat.exists_eq_add_of_le hn</span>
+<span id="L78"><a href="#L78">  78</a>    clear hn</span>
+<span id="L79"><a href="#L79">  79</a>    induction m with</span>
+<span id="L80"><a href="#L80">  80</a>    | zero =&gt; exact h</span>
+<span id="L81"><a href="#L81">  81</a>    | succ m ih =&gt;</span>
+<span id="L82"><a href="#L82">  82</a>      change step r (v r (t+m+2)) = scale (36^2) (step r (v r (t+m)))</span>
+<span id="L83"><a href="#L83">  83</a>      rw [ih, homogeneous]</span>
+<span id="L84"><a href="#L84">  84</a>  </span>
+<span id="L85"><a href="#L85">  85</a>  theorem baseStep (n : Nat) : base (n+2) = 36^2 * base n := by</span>
+<span id="L86"><a href="#L86">  86</a>    simp only [base, Nat.pow_add]</span>
+<span id="L87"><a href="#L87">  87</a>    ac_rfl</span>
+<span id="L88"><a href="#L88">  88</a>  </span>
+<span id="L89"><a href="#L89">  89</a>  theorem extend (r : Bool) (t : Nat) (ht : 2 ≤ t) (h : v r (t+2) = scale (36^2) (v r t))</span>
+<span id="L90"><a href="#L90">  90</a>      (P : Nat → Nat → Prop)</span>
+<span id="L91"><a href="#L91">  91</a>      (stable : ∀ a b, P a b → P (1296*a) (1296*b))</span>
+<span id="L92"><a href="#L92">  92</a>      (init : ∀ n, 2 ≤ n → n &lt; t+2 → P (sum r n) (base n))</span>
+<span id="L93"><a href="#L93">  93</a>      (n : Nat) (hn : 2 ≤ n) : P (sum r n) (base n) := by</span>
+<span id="L94"><a href="#L94">  94</a>    induction n using Nat.strongRecOn with</span>
+<span id="L95"><a href="#L95">  95</a>    | ind n ih =&gt;</span>
+<span id="L96"><a href="#L96">  96</a>      by_cases small : n &lt; t+2</span>
+<span id="L97"><a href="#L97">  97</a>      · exact init n hn small</span>
+<span id="L98"><a href="#L98">  98</a>      · have hp := congrArg total (propagate r t h (n-2) (by omega))</span>
+<span id="L99"><a href="#L99">  99</a>        have bs := baseStep (n-2)</span>
+<span id="L100"><a href="#L100"> 100</a>        rw [Nat.sub_add_cancel hn, totalScale] at hp</span>
+<span id="L101"><a href="#L101"> 101</a>        rw [Nat.sub_add_cancel hn] at bs</span>
+<span id="L102"><a href="#L102"> 102</a>        unfold sum</span>
+<span id="L103"><a href="#L103"> 103</a>        rw [hp, bs]</span>
+<span id="L104"><a href="#L104"> 104</a>        exact stable _ _ (ih (n-2) (by omega) (by omega))</span>
+<span id="L105"><a href="#L105"> 105</a>  </span>
+<span id="L106"><a href="#L106"> 106</a>  /-- Both strict bounds from Lemma 2 hold at every length from two onward. -/</span>
+<span id="L107"><a href="#L107"> 107</a>  theorem allLengths (n : Nat) (hn : 2 ≤ n) :</span>
+<span id="L108"><a href="#L108"> 108</a>      201 * base n &lt; 200 * sum false n ∧ 200 * sum true n &lt; 199 * base n := by</span>
+<span id="L109"><a href="#L109"> 109</a>    constructor</span>
+<span id="L110"><a href="#L110"> 110</a>    · refine extend false 20 (by decide) certificate.1 (fun a b =&gt; 201*b &lt; 200*a) (by intros; omega) ?_ n hn</span>
+<span id="L111"><a href="#L111"> 111</a>      intro m hm ht</span>
+<span id="L112"><a href="#L112"> 112</a>      have bound := certificate.2.2.1 ⟨m-2, by omega⟩</span>
+<span id="L113"><a href="#L113"> 113</a>      simp only [Nat.sub_add_cancel hm] at bound</span>
+<span id="L114"><a href="#L114"> 114</a>      have pos : 0 &lt; base m := Nat.mul_pos (by decide) (Nat.pow_pos (by decide))</span>
+<span id="L115"><a href="#L115"> 115</a>      omega</span>
+<span id="L116"><a href="#L116"> 116</a>    · refine extend true 34 (by decide) certificate.2.1 (fun a b =&gt; 200*a &lt; 199*b) (by intros; omega) ?_ n hn</span>
+<span id="L117"><a href="#L117"> 117</a>      intro m hm ht</span>
+<span id="L118"><a href="#L118"> 118</a>      have bound := certificate.2.2.2.1 ⟨m-2, by omega⟩</span>
+<span id="L119"><a href="#L119"> 119</a>      simp only [Nat.sub_add_cancel hm] at bound</span>
+<span id="L120"><a href="#L120"> 120</a>      have pos : 0 &lt; base m := Nat.mul_pos (by decide) (Nat.pow_pos (by decide))</span>
+<span id="L121"><a href="#L121"> 121</a>      omega</span>
+<span id="L122"><a href="#L122"> 122</a>  </span>
+<span id="L123"><a href="#L123"> 123</a>  /-- All path masses are positive, in particular on the all-zero path. -/</span>
+<span id="L124"><a href="#L124"> 124</a>  theorem positive (r : Bool) (n : Nat) : 0 &lt; sum r n := by</span>
+<span id="L125"><a href="#L125"> 125</a>    have ha : 0 &lt; (v r n).a := by</span>
+<span id="L126"><a href="#L126"> 126</a>      induction n with</span>
+<span id="L127"><a href="#L127"> 127</a>      | zero =&gt; exact Nat.zero_lt_one</span>
+<span id="L128"><a href="#L128"> 128</a>      | succ n ih =&gt;</span>
+<span id="L129"><a href="#L129"> 129</a>        change 0 &lt; max (31*(v r n).a) (20*(v r n).b)</span>
+<span id="L130"><a href="#L130"> 130</a>        exact Nat.lt_of_lt_of_le (Nat.mul_pos (by decide) ih) (Nat.le_max_left _ _)</span>
+<span id="L131"><a href="#L131"> 131</a>    unfold sum total</span>
+<span id="L132"><a href="#L132"> 132</a>    omega</span>
+<span id="L133"><a href="#L133"> 133</a>  </span>
+<span id="L134"><a href="#L134"> 134</a>  /-- Numerators for k copies, s of which contribute one additional bit. -/</span>
+<span id="L135"><a href="#L135"> 135</a>  def rounds (f : Nat → Nat) (k j s : Nat) := (f j)^(k-s) * (f (j+1))^s</span>
+<span id="L136"><a href="#L136"> 136</a>  </span>
+<span id="L137"><a href="#L137"> 137</a>  theorem interpolate (f g : Nat → Nat) (k j s : Nat) (hs : s &lt; k)</span>
+<span id="L138"><a href="#L138"> 138</a>      (same : ∀ i, i ≤ 1 → f i = g i)</span>
+<span id="L139"><a href="#L139"> 139</a>      (better : ∀ i, 2 ≤ i → f i &lt; g i)</span>
+<span id="L140"><a href="#L140"> 140</a>      (pos : ∀ i, 0 &lt; f i) :</span>
+<span id="L141"><a href="#L141"> 141</a>      (j*k+s ≤ k → rounds f k j s = rounds g k j s) ∧</span>
+<span id="L142"><a href="#L142"> 142</a>      (k &lt; j*k+s → rounds f k j s &lt; rounds g k j s) := by</span>
+<span id="L143"><a href="#L143"> 143</a>    unfold rounds</span>
+<span id="L144"><a href="#L144"> 144</a>    match j with</span>
+<span id="L145"><a href="#L145"> 145</a>    | 0 =&gt;</span>
+<span id="L146"><a href="#L146"> 146</a>      simp [same 0 (by decide), same 1 (by decide), Nat.not_lt_of_ge (Nat.le_of_lt hs)]</span>
+<span id="L147"><a href="#L147"> 147</a>    | 1 =&gt;</span>
+<span id="L148"><a href="#L148"> 148</a>      simp only [Nat.one_mul, same 1 (by decide)]</span>
+<span id="L149"><a href="#L149"> 149</a>      constructor</span>
+<span id="L150"><a href="#L150"> 150</a>      · intro h</span>
+<span id="L151"><a href="#L151"> 151</a>        have : s = 0 := by omega</span>
+<span id="L152"><a href="#L152"> 152</a>        simp [this]</span>
+<span id="L153"><a href="#L153"> 153</a>      · intro h</span>
+<span id="L154"><a href="#L154"> 154</a>        have pg : 0 &lt; g 1 := by rw [← same 1 (by decide)]; exact pos _</span>
+<span id="L155"><a href="#L155"> 155</a>        exact Nat.mul_lt_mul_of_pos_left (Nat.pow_lt_pow_left (better 2 (by decide))</span>
+<span id="L156"><a href="#L156"> 156</a>          (by omega)) (Nat.pow_pos pg)</span>
+<span id="L157"><a href="#L157"> 157</a>    | j+2 =&gt;</span>
+<span id="L158"><a href="#L158"> 158</a>      rw [Nat.add_mul]</span>
+<span id="L159"><a href="#L159"> 159</a>      constructor</span>
+<span id="L160"><a href="#L160"> 160</a>      · intro h</span>
+<span id="L161"><a href="#L161"> 161</a>        omega</span>
+<span id="L162"><a href="#L162"> 162</a>      · intro _</span>
+<span id="L163"><a href="#L163"> 163</a>        have h₁ := Nat.pow_lt_pow_left (better (j+2) (by omega)) (show k-s ≠ 0 by omega)</span>
+<span id="L164"><a href="#L164"> 164</a>        have h₂ := Nat.pow_le_pow_left (Nat.le_of_lt (better (j+2+1) (by omega))) s</span>
+<span id="L165"><a href="#L165"> 165</a>        exact Nat.lt_of_lt_of_le (Nat.mul_lt_mul_of_pos_right h₁ (Nat.pow_pos (pos _)))</span>
+<span id="L166"><a href="#L166"> 166</a>          (Nat.mul_le_mul_left _ h₂)</span>
+<span id="L167"><a href="#L167"> 167</a>  </span>
+<span id="L168"><a href="#L168"> 168</a>  /-- eq:flat and eq:split, for the explicit kernel after the product reduction. -/</span>
+<span id="L169"><a href="#L169"> 169</a>  theorem cutoff (k j s : Nat) (hs : s &lt; k) :</span>
+<span id="L170"><a href="#L170"> 170</a>      (j*k+s ≤ k → rounds (sum false) k j s = rounds base k j s ∧</span>
+<span id="L171"><a href="#L171"> 171</a>                     rounds base k j s = rounds (sum true) k j s) ∧</span>
+<span id="L172"><a href="#L172"> 172</a>      (k &lt; j*k+s → rounds (sum true) k j s &lt; rounds base k j s ∧</span>
+<span id="L173"><a href="#L173"> 173</a>                     rounds base k j s &lt; rounds (sum false) k j s) := by</span>
+<span id="L174"><a href="#L174"> 174</a>    have forward := interpolate base (sum false) k j s hs</span>
+<span id="L175"><a href="#L175"> 175</a>      (by intro i h; match i with</span>
+<span id="L176"><a href="#L176"> 176</a>          | 0 =&gt; decide</span>
+<span id="L177"><a href="#L177"> 177</a>          | 1 =&gt; decide</span>
+<span id="L178"><a href="#L178"> 178</a>          | _+2 =&gt; omega)</span>
+<span id="L179"><a href="#L179"> 179</a>      (by intro i h; have := (allLengths i h).1; omega)</span>
+<span id="L180"><a href="#L180"> 180</a>      (fun _ =&gt; Nat.mul_pos (by decide) (Nat.pow_pos (by decide)))</span>
+<span id="L181"><a href="#L181"> 181</a>    have backward := interpolate (sum true) base k j s hs</span>
+<span id="L182"><a href="#L182"> 182</a>      (by intro i h; match i with</span>
+<span id="L183"><a href="#L183"> 183</a>          | 0 =&gt; decide</span>
+<span id="L184"><a href="#L184"> 184</a>          | 1 =&gt; decide</span>
+<span id="L185"><a href="#L185"> 185</a>          | _+2 =&gt; omega)</span>
+<span id="L186"><a href="#L186"> 186</a>      (by intro i h; have := (allLengths i h).2; omega)</span>
+<span id="L187"><a href="#L187"> 187</a>      (positive true)</span>
+<span id="L188"><a href="#L188"> 188</a>    exact ⟨fun h =&gt; ⟨(forward.1 h).symm, (backward.1 h).symm⟩,</span>
+<span id="L189"><a href="#L189"> 189</a>           fun h =&gt; ⟨backward.2 h, forward.2 h⟩⟩</span>
+<span id="L190"><a href="#L190"> 190</a>  end Guess</span>
+<span id="L191"><a href="#L191"> 191</a>  </span>
+<span id="L192"><a href="#L192"> 192</a>  namespace Guess</span>
+<span id="L193"><a href="#L193"> 193</a>  </span>
+<span id="L194"><a href="#L194"> 194</a>  /- Rows of a finite table are indexed by observations. The columns in each</span>
+<span id="L195"><a href="#L195"> 195</a>     row contain joint word masses multiplied by a common denominator. -/</span>
+<span id="L196"><a href="#L196"> 196</a>  def peak : List Nat → Nat</span>
+<span id="L197"><a href="#L197"> 197</a>    | [] =&gt; 0</span>
+<span id="L198"><a href="#L198"> 198</a>    | x :: xs =&gt; max x (peak xs)</span>
+<span id="L199"><a href="#L199"> 199</a>  </span>
+<span id="L200"><a href="#L200"> 200</a>  def score (rows : List (List Nat)) := (rows.map peak).sum</span>
+<span id="L201"><a href="#L201"> 201</a>  </span>
+<span id="L202"><a href="#L202"> 202</a>  def cross {α β γ : Type} (f : α → β → γ) (xs : List α) (ys : List β) :=</span>
+<span id="L203"><a href="#L203"> 203</a>    xs.flatMap fun x =&gt; ys.map (f x)</span>
+<span id="L204"><a href="#L204"> 204</a>  </span>
+<span id="L205"><a href="#L205"> 205</a>  theorem peakAppend (xs ys : List Nat) :</span>
+<span id="L206"><a href="#L206"> 206</a>      peak (xs ++ ys) = max (peak xs) (peak ys) := by</span>
+<span id="L207"><a href="#L207"> 207</a>    induction xs with</span>
+<span id="L208"><a href="#L208"> 208</a>    | nil =&gt; simp [peak]</span>
+<span id="L209"><a href="#L209"> 209</a>    | cons x xs ih =&gt; simp only [List.cons_append, peak, ih, Nat.max_assoc]</span>
+<span id="L210"><a href="#L210"> 210</a>  </span>
+<span id="L211"><a href="#L211"> 211</a>  theorem peakScale (s : Nat) (xs : List Nat) :</span>
+<span id="L212"><a href="#L212"> 212</a>      peak (xs.map (s * ·)) = s * peak xs := by</span>
+<span id="L213"><a href="#L213"> 213</a>    induction xs with</span>
+<span id="L214"><a href="#L214"> 214</a>    | nil =&gt; simp [peak]</span>
+<span id="L215"><a href="#L215"> 215</a>    | cons x xs ih =&gt; simp only [List.map_cons, peak, ih, distribute]</span>
+<span id="L216"><a href="#L216"> 216</a>  </span>
+<span id="L217"><a href="#L217"> 217</a>  theorem peakProduct (xs ys : List Nat) :</span>
+<span id="L218"><a href="#L218"> 218</a>      peak (cross (· * ·) xs ys) = peak xs * peak ys := by</span>
+<span id="L219"><a href="#L219"> 219</a>    induction xs with</span>
+<span id="L220"><a href="#L220"> 220</a>    | nil =&gt; simp [cross, peak]</span>
+<span id="L221"><a href="#L221"> 221</a>    | cons x xs ih =&gt;</span>
+<span id="L222"><a href="#L222"> 222</a>      change peak ((ys.map (x * ·)) ++ cross (· * ·) xs ys) = max x (peak xs) * peak ys</span>
+<span id="L223"><a href="#L223"> 223</a>      rw [peakAppend, peakScale, ih, Nat.mul_comm x, Nat.mul_comm (peak xs),</span>
+<span id="L224"><a href="#L224"> 224</a>          distribute, Nat.mul_comm]</span>
+<span id="L225"><a href="#L225"> 225</a>  </span>
+<span id="L226"><a href="#L226"> 226</a>  /-- Distribute a nonnegative multiplicative weight over a Cartesian product. -/</span>
+<span id="L227"><a href="#L227"> 227</a>  theorem sumCross {α : Type} (f : α → α → α) (w : α → Nat)</span>
+<span id="L228"><a href="#L228"> 228</a>      (h : ∀ a b, w (f a b) = w a * w b) (xs ys : List α) :</span>
+<span id="L229"><a href="#L229"> 229</a>      ((cross f xs ys).map w).sum = (xs.map w).sum * (ys.map w).sum := by</span>
+<span id="L230"><a href="#L230"> 230</a>    have row (x : α) (zs : List α) :</span>
+<span id="L231"><a href="#L231"> 231</a>        ((zs.map (f x)).map w).sum = w x * (zs.map w).sum := by</span>
+<span id="L232"><a href="#L232"> 232</a>      induction zs with</span>
+<span id="L233"><a href="#L233"> 233</a>      | nil =&gt; simp</span>
+<span id="L234"><a href="#L234"> 234</a>      | cons z zs ih =&gt; simp only [List.map_cons, List.sum_cons, h, ih, Nat.mul_add]</span>
+<span id="L235"><a href="#L235"> 235</a>    induction xs with</span>
+<span id="L236"><a href="#L236"> 236</a>    | nil =&gt; simp [cross]</span>
+<span id="L237"><a href="#L237"> 237</a>    | cons x xs ih =&gt;</span>
+<span id="L238"><a href="#L238"> 238</a>      change (((ys.map (f x)) ++ cross f xs ys).map w).sum = _</span>
+<span id="L239"><a href="#L239"> 239</a>      rw [List.map_append, List.sum_append, row, ih, List.map_cons, List.sum_cons, Nat.add_mul]</span>
+<span id="L240"><a href="#L240"> 240</a>  </span>
+<span id="L241"><a href="#L241"> 241</a>  def joint := cross (cross (fun a b : Nat =&gt; a*b))</span>
+<span id="L242"><a href="#L242"> 242</a>  </span>
+<span id="L243"><a href="#L243"> 243</a>  /-- The averaged row maximum of a product of two finite joint laws. -/</span>
+<span id="L244"><a href="#L244"> 244</a>  theorem independent (xs ys : List (List Nat)) :</span>
+<span id="L245"><a href="#L245"> 245</a>      score (joint xs ys) = score xs * score ys :=</span>
+<span id="L246"><a href="#L246"> 246</a>    sumCross _ peak peakProduct xs ys</span>
+<span id="L247"><a href="#L247"> 247</a>  </span>
+<span id="L248"><a href="#L248"> 248</a>  def repeatTable (xs : List (List Nat)) : Nat → List (List Nat)</span>
+<span id="L249"><a href="#L249"> 249</a>    | 0 =&gt; [[1]]</span>
+<span id="L250"><a href="#L250"> 250</a>    | k+1 =&gt; joint (repeatTable xs k) xs</span>
+<span id="L251"><a href="#L251"> 251</a>  </span>
+<span id="L252"><a href="#L252"> 252</a>  theorem repeated (xs : List (List Nat)) (k : Nat) :</span>
+<span id="L253"><a href="#L253"> 253</a>      score (repeatTable xs k) = score xs ^ k := by</span>
+<span id="L254"><a href="#L254"> 254</a>    induction k with</span>
+<span id="L255"><a href="#L255"> 255</a>    | zero =&gt; rfl</span>
+<span id="L256"><a href="#L256"> 256</a>    | succ k ih =&gt; rw [repeatTable, independent, ih, Nat.pow_succ]</span>
+<span id="L257"><a href="#L257"> 257</a>  </span>
+<span id="L258"><a href="#L258"> 258</a>  /-- eq:product, for the two groups of independent finite tables,</span>
+<span id="L259"><a href="#L259"> 259</a>      before division by the product of their common denominators. -/</span>
+<span id="L260"><a href="#L260"> 260</a>  theorem interleave (xs ys : List (List Nat)) (k s : Nat) :</span>
+<span id="L261"><a href="#L261"> 261</a>      score (joint (repeatTable xs (k-s)) (repeatTable ys s)) =</span>
+<span id="L262"><a href="#L262"> 262</a>        score xs ^ (k-s) * score ys ^ s := by</span>
+<span id="L263"><a href="#L263"> 263</a>    rw [independent, repeated, repeated]</span>
+<span id="L264"><a href="#L264"> 264</a>  </span>
+<span id="L265"><a href="#L265"> 265</a>  end Guess</span>
+<span id="L266"><a href="#L266"> 266</a>  </span>
+<span id="L267"><a href="#L267"> 267</a>  namespace Parity</span>
+<span id="L268"><a href="#L268"> 268</a>  </span>
+<span id="L269"><a href="#L269"> 269</a>  /-- Numerator of P(d | abc) with denominator 51. Bits in chronological order. -/</span>
+<span id="L270"><a href="#L270"> 270</a>  def weight (a b c d : Nat) : Nat :=</span>
+<span id="L271"><a href="#L271"> 271</a>    let copy := if b = 0 then (if c = 0 then 31 else 3) else (if c = 0 then 24 else 13)</span>
+<span id="L272"><a href="#L272"> 272</a>    if a = d then copy else 51-copy</span>
+<span id="L273"><a href="#L273"> 273</a>  </span>
+<span id="L274"><a href="#L274"> 274</a>  /-- Five-bit joint numerator with denominator 8 * 51^2. The observed</span>
+<span id="L275"><a href="#L275"> 275</a>      triple is coded by s. In the reverse experiment the target comes first. -/</span>
+<span id="L276"><a href="#L276"> 276</a>  def mass (rev : Bool) (s i : Nat) : Nat :=</span>
+<span id="L277"><a href="#L277"> 277</a>    let a := s / 4</span>
+<span id="L278"><a href="#L278"> 278</a>    let b := s / 2 % 2</span>
+<span id="L279"><a href="#L279"> 279</a>    let c := s % 2</span>
+<span id="L280"><a href="#L280"> 280</a>    let x := i / 2</span>
+<span id="L281"><a href="#L281"> 281</a>    let y := i % 2</span>
+<span id="L282"><a href="#L282"> 282</a>    if rev then weight x y a b * weight y a b c</span>
+<span id="L283"><a href="#L283"> 283</a>    else weight a b c x * weight b c x y</span>
+<span id="L284"><a href="#L284"> 284</a>  </span>
+<span id="L285"><a href="#L285"> 285</a>  def signed (rev : Bool) (mask s : Nat) : Int :=</span>
+<span id="L286"><a href="#L286"> 286</a>    ((List.range 4).map fun i =&gt;</span>
+<span id="L287"><a href="#L287"> 287</a>      let p : Int := mass rev s i</span>
+<span id="L288"><a href="#L288"> 288</a>      if (mask / 2 * (i / 2) + mask % 2 * (i % 2)) % 2 = 0 then p else -p).sum</span>
+<span id="L289"><a href="#L289"> 289</a>  </span>
+<span id="L290"><a href="#L290"> 290</a>  def byMask (rev : Bool) (a : Nat) := (List.range 8).map (signed rev a)</span>
+<span id="L291"><a href="#L291"> 291</a>  def absolute (xs : List Int) := (xs.map Int.natAbs).sum</span>
+<span id="L292"><a href="#L292"> 292</a>  def table (rev : Bool) := (List.range 4).map fun a =&gt; absolute (byMask rev a)</span>
+<span id="L293"><a href="#L293"> 293</a>  def entries (rev : Bool) := (List.range 4).flatMap (byMask rev)</span>
+<span id="L294"><a href="#L294"> 294</a>  </span>
+<span id="L295"><a href="#L295"> 295</a>  /-- The four mean absolute biases in each direction, multiplied by 20808. -/</span>
+<span id="L296"><a href="#L296"> 296</a>  theorem biases : table false = [20808,6324,8568,8094] ∧</span>
+<span id="L297"><a href="#L297"> 297</a>                    table true = [20808,8568,8178,4198] := by</span>
+<span id="L298"><a href="#L298"> 298</a>    decide +kernel</span>
+<span id="L299"><a href="#L299"> 299</a>  </span>
+<span id="L300"><a href="#L300"> 300</a>  /-- Signed masses for all tuples of independent masks and triples. -/</span>
+<span id="L301"><a href="#L301"> 301</a>  def products (xs : List Int) : Nat → List Int</span>
+<span id="L302"><a href="#L302"> 302</a>    | 0 =&gt; [1]</span>
+<span id="L303"><a href="#L303"> 303</a>    | k+1 =&gt; Guess.cross (· * ·) (products xs k) xs</span>
+<span id="L304"><a href="#L304"> 304</a>  </span>
+<span id="L305"><a href="#L305"> 305</a>  theorem factor (xs : List Int) (k : Nat) :</span>
+<span id="L306"><a href="#L306"> 306</a>      absolute (products xs k) = absolute xs ^ k := by</span>
+<span id="L307"><a href="#L307"> 307</a>    induction k with</span>
+<span id="L308"><a href="#L308"> 308</a>    | zero =&gt; rfl</span>
+<span id="L309"><a href="#L309"> 309</a>    | succ k ih =&gt;</span>
+<span id="L310"><a href="#L310"> 310</a>      have step := Guess.sumCross (· * ·) Int.natAbs Int.natAbs_mul (products xs k) xs</span>
+<span id="L311"><a href="#L311"> 311</a>      change absolute (products xs (k+1)) = absolute (products xs k) * absolute xs at step</span>
+<span id="L312"><a href="#L312"> 312</a>      rw [step, ih, Nat.pow_succ]</span>
+<span id="L313"><a href="#L313"> 313</a>  </span>
+<span id="L314"><a href="#L314"> 314</a>  /-- eq:hash, one-bit absolute parity sum after the independence reduction.</span>
+<span id="L315"><a href="#L315"> 315</a>      Divide the sums by 2 * (4 * 20808)^k to get the two TV distances. -/</span>
+<span id="L316"><a href="#L316"> 316</a>  theorem powers (k : Nat) :</span>
+<span id="L317"><a href="#L317"> 317</a>      absolute (products (entries false) k) * 4624^k = 2433^k * (4*20808)^k ∧</span>
+<span id="L318"><a href="#L318"> 318</a>      absolute (products (entries true) k) * 612^k = 307^k * (4*20808)^k := by</span>
+<span id="L319"><a href="#L319"> 319</a>    rw [factor, factor, ← Nat.mul_pow, ← Nat.mul_pow, ← Nat.mul_pow, ← Nat.mul_pow]</span>
+<span id="L320"><a href="#L320"> 320</a>    constructor &lt;;&gt; apply congrArg (fun x : Nat =&gt; x^k) &lt;;&gt; decide +kernel</span>
+<span id="L321"><a href="#L321"> 321</a>  </span>
+<span id="L322"><a href="#L322"> 322</a>  /-- The two exact comparisons with 2^(-64) in Section 7. -/</span>
+<span id="L323"><a href="#L323"> 323</a>  theorem threshold :</span>
+<span id="L324"><a href="#L324"> 324</a>      2^64 * 307^64 &lt; 2 * 612^64 ∧ 2 * 4624^64 &lt; 2^64 * 2433^64 := by</span>
+<span id="L325"><a href="#L325"> 325</a>    decide +kernel</span>
+<span id="L326"><a href="#L326"> 326</a>  </span>
+<span id="L327"><a href="#L327"> 327</a>  end Parity</span>
+<span id="L328"><a href="#L328"> 328</a>  </span>
+<span id="L329"><a href="#L329"> 329</a>  namespace History</span>
+<span id="L330"><a href="#L330"> 330</a>  </span>
+<span id="L331"><a href="#L331"> 331</a>  /-- At v = 11/20 the repeat numerators from E and F are 11 and 18.</span>
+<span id="L332"><a href="#L332"> 332</a>      Both components are multiplied by 20^n. -/</span>
+<span id="L333"><a href="#L333"> 333</a>  def nextPair (x : Nat × Nat) : Nat × Nat :=</span>
+<span id="L334"><a href="#L334"> 334</a>    (max (11*x.1) (9*x.2), max (18*x.1) (2*x.2))</span>
+<span id="L335"><a href="#L335"> 335</a>  </span>
+<span id="L336"><a href="#L336"> 336</a>  def best : Nat → Nat × Nat</span>
+<span id="L337"><a href="#L337"> 337</a>    | 0 =&gt; (1,1)</span>
+<span id="L338"><a href="#L338"> 338</a>    | n+1 =&gt; nextPair (best n)</span>
+<span id="L339"><a href="#L339"> 339</a>  </span>
+<span id="L340"><a href="#L340"> 340</a>  /-- Scores below have common denominator 3 * 20^n. -/</span>
+<span id="L341"><a href="#L341"> 341</a>  def one : Nat → Nat</span>
+<span id="L342"><a href="#L342"> 342</a>    | 0 =&gt; 3</span>
+<span id="L343"><a href="#L343"> 343</a>    | n+1 =&gt; max (40*(best n).1) (20*(best n).2)</span>
+<span id="L344"><a href="#L344"> 344</a>  </span>
+<span id="L345"><a href="#L345"> 345</a>  def two (n : Nat) := 2*(best n).1 + (best n).2</span>
+<span id="L346"><a href="#L346"> 346</a>  </span>
+<span id="L347"><a href="#L347"> 347</a>  def times (t : Nat) (x : Nat × Nat) : Nat × Nat := (t*x.1, t*x.2)</span>
+<span id="L348"><a href="#L348"> 348</a>  </span>
+<span id="L349"><a href="#L349"> 349</a>  theorem linear (n : Nat) (t : Nat) (x : Nat × Nat)</span>
+<span id="L350"><a href="#L350"> 350</a>      (h : best n = times t x) : best (n+1) = times t (nextPair x) := by</span>
+<span id="L351"><a href="#L351"> 351</a>    have move (a b u w : Nat) : max (a*(t*u)) (b*(t*w)) = t * max (a*u) (b*w) := by</span>
+<span id="L352"><a href="#L352"> 352</a>      rw [Nat.mul_left_comm a t, Nat.mul_left_comm b t, Guess.distribute]</span>
+<span id="L353"><a href="#L353"> 353</a>    rw [best, h]</span>
+<span id="L354"><a href="#L354"> 354</a>    simp only [nextPair, times, move]</span>
+<span id="L355"><a href="#L355"> 355</a>  </span>
+<span id="L356"><a href="#L356"> 356</a>  theorem vectors (j : Nat) :</span>
+<span id="L357"><a href="#L357"> 357</a>      best (2*j+1) = times (162^j) (11,18) ∧</span>
+<span id="L358"><a href="#L358"> 358</a>      best (2*j+2) = times (162^j) (162,198) := by</span>
+<span id="L359"><a href="#L359"> 359</a>    induction j with</span>
+<span id="L360"><a href="#L360"> 360</a>    | zero =&gt; decide</span>
+<span id="L361"><a href="#L361"> 361</a>    | succ j ih =&gt;</span>
+<span id="L362"><a href="#L362"> 362</a>      rw [Nat.mul_succ]</span>
+<span id="L363"><a href="#L363"> 363</a>      have odd := linear _ _ _ ih.2</span>
+<span id="L364"><a href="#L364"> 364</a>      have even := linear _ _ _ odd</span>
+<span id="L365"><a href="#L365"> 365</a>      constructor</span>
+<span id="L366"><a href="#L366"> 366</a>      · rw [odd, Nat.pow_succ]</span>
+<span id="L367"><a href="#L367"> 367</a>        simp only [times, Nat.mul_assoc]</span>
+<span id="L368"><a href="#L368"> 368</a>        rfl</span>
+<span id="L369"><a href="#L369"> 369</a>      · rw [even, Nat.pow_succ]</span>
+<span id="L370"><a href="#L370"> 370</a>        simp only [times, Nat.mul_assoc]</span>
+<span id="L371"><a href="#L371"> 371</a>        rfl</span>
+<span id="L372"><a href="#L372"> 372</a>  </span>
+<span id="L373"><a href="#L373"> 373</a>  theorem single (j : Nat) :</span>
+<span id="L374"><a href="#L374"> 374</a>      one (2*j+1) = 40 * 162^j ∧ one (2*j+2) = 440 * 162^j := by</span>
+<span id="L375"><a href="#L375"> 375</a>    constructor</span>
+<span id="L376"><a href="#L376"> 376</a>    · cases j with</span>
+<span id="L377"><a href="#L377"> 377</a>      | zero =&gt; decide</span>
+<span id="L378"><a href="#L378"> 378</a>      | succ j =&gt;</span>
+<span id="L379"><a href="#L379"> 379</a>        rw [Nat.mul_succ, one, (vectors j).2, Nat.pow_succ]</span>
+<span id="L380"><a href="#L380"> 380</a>        simp only [times]</span>
+<span id="L381"><a href="#L381"> 381</a>        omega</span>
+<span id="L382"><a href="#L382"> 382</a>    · rw [show 2*j+2 = 2*j+1+1 by omega, one, (vectors j).1]</span>
+<span id="L383"><a href="#L383"> 383</a>      simp only [times]</span>
+<span id="L384"><a href="#L384"> 384</a>      omega</span>
+<span id="L385"><a href="#L385"> 385</a>  </span>
+<span id="L386"><a href="#L386"> 386</a>  /-- The example after prop:history. Both informed scores are equal at</span>
+<span id="L387"><a href="#L387"> 387</a>      every odd length, and at even lengths their ratio is 261 / 220. -/</span>
+<span id="L388"><a href="#L388"> 388</a>  theorem gain (j : Nat) :</span>
+<span id="L389"><a href="#L389"> 389</a>      one 1 = 40 ∧ two 1 = 40 ∧ one 2 = 440 ∧ two 2 = 522 ∧</span>
+<span id="L390"><a href="#L390"> 390</a>      one (2*j+1) = two (2*j+1) ∧</span>
+<span id="L391"><a href="#L391"> 391</a>      one (2*j+2) = 440 * 162^j ∧ two (2*j+2) = 522 * 162^j ∧</span>
+<span id="L392"><a href="#L392"> 392</a>      220 * two (2*j+2) = 261 * one (2*j+2) := by</span>
+<span id="L393"><a href="#L393"> 393</a>    refine ⟨by decide, by decide, by decide, by decide, ?_, (single j).2, ?_, ?_⟩</span>
+<span id="L394"><a href="#L394"> 394</a>    · rw [(single j).1, two, (vectors j).1]</span>
+<span id="L395"><a href="#L395"> 395</a>      simp only [times]</span>
+<span id="L396"><a href="#L396"> 396</a>      omega</span>
+<span id="L397"><a href="#L397"> 397</a>    · rw [two, (vectors j).2]</span>
+<span id="L398"><a href="#L398"> 398</a>      simp only [times]</span>
+<span id="L399"><a href="#L399"> 399</a>      omega</span>
+<span id="L400"><a href="#L400"> 400</a>    · rw [(single j).2, two, (vectors j).2]</span>
+<span id="L401"><a href="#L401"> 401</a>      simp only [times]</span>
+<span id="L402"><a href="#L402"> 402</a>      omega</span>
+<span id="L403"><a href="#L403"> 403</a>  </span>
+<span id="L404"><a href="#L404"> 404</a>  end History</span>
+<span id="L405"><a href="#L405"> 405</a>  </span>
+<span id="L406"><a href="#L406"> 406</a>  namespace Rates</span>
+<span id="L407"><a href="#L407"> 407</a>  </span>
+<span id="L408"><a href="#L408"> 408</a>  /-- Vertex weights in binary order as in Appendix A. -/</span>
+<span id="L409"><a href="#L409"> 409</a>  def z : List Int := [27,47,33,35,41,44,31,33]</span>
+<span id="L410"><a href="#L410"> 410</a>  </span>
+<span id="L411"><a href="#L411"> 411</a>  /-- Signed subtraction is essential here. A truncated natural difference</span>
+<span id="L412"><a href="#L412"> 412</a>      could turn a violation into an apparent equality. -/</span>
+<span id="L413"><a href="#L413"> 413</a>  def slack (d u : Nat) : Int :=</span>
+<span id="L414"><a href="#L414"> 414</a>    let v := 2*(u%4)+d</span>
+<span id="L415"><a href="#L415"> 415</a>    let w : Int := Parity.weight (u/4) (u/2%2) (u%2) d</span>
+<span id="L416"><a href="#L416"> 416</a>    36*z[u]! - w*z[v]!</span>
+<span id="L417"><a href="#L417"> 417</a>  </span>
+<span id="L418"><a href="#L418"> 418</a>  /-- eq:potential at the explicit kernel, before perturbation. -/</span>
+<span id="L419"><a href="#L419"> 419</a>  theorem edges :</span>
+<span id="L420"><a href="#L420"> 420</a>      (List.range 8).map (slack 0) = [135,1593,204,857,936,0,9,10] ∧</span>
+<span id="L421"><a href="#L421"> 421</a>      (List.range 8).map (slack 1) = [32,12,0,6,19,1479,60,759] := by</span>
+<span id="L422"><a href="#L422"> 422</a>    decide +kernel</span>
+<span id="L423"><a href="#L423"> 423</a>  </span>
+<span id="L424"><a href="#L424"> 424</a>  end Rates</span>
+<span id="L425"><a href="#L425"> 425</a>  </span>
+<span id="L426"><a href="#L426"> 426</a>  namespace Words</span>
+<span id="L427"><a href="#L427"> 427</a>  </span>
+<span id="L428"><a href="#L428"> 428</a>  /-- All words in reading order. In the reverse direction both the triple and</span>
+<span id="L429"><a href="#L429"> 429</a>      the target are read from right to left. -/</span>
+<span id="L430"><a href="#L430"> 430</a>  def words : Nat → List (List Bool)</span>
+<span id="L431"><a href="#L431"> 431</a>    | 0 =&gt; [[]]</span>
+<span id="L432"><a href="#L432"> 432</a>    | n+1 =&gt; (words n).map (false :: ·) ++ (words n).map (true :: ·)</span>
+<span id="L433"><a href="#L433"> 433</a>  </span>
+<span id="L434"><a href="#L434"> 434</a>  /-- Always evaluate the transition on the *chronological* four bits. -/</span>
+<span id="L435"><a href="#L435"> 435</a>  def edge (rev a b c d : Bool) :=</span>
+<span id="L436"><a href="#L436"> 436</a>    if rev then Parity.weight d.toNat c.toNat b.toNat a.toNat</span>
+<span id="L437"><a href="#L437"> 437</a>    else Parity.weight a.toNat b.toNat c.toNat d.toNat</span>
+<span id="L438"><a href="#L438"> 438</a>  </span>
+<span id="L439"><a href="#L439"> 439</a>  /-- Product of transition numerators for a particular target word.</span>
+<span id="L440"><a href="#L440"> 440</a>      Divide by 51^n conditionally, or by 8 * 51^n for the joint mass. -/</span>
+<span id="L441"><a href="#L441"> 441</a>  def mass (rev a b c : Bool) : List Bool → Nat</span>
+<span id="L442"><a href="#L442"> 442</a>    | [] =&gt; 1</span>
+<span id="L443"><a href="#L443"> 443</a>    | d :: rest =&gt; edge rev a b c d * mass rev b c d rest</span>
+<span id="L444"><a href="#L444"> 444</a>  </span>
+<span id="L445"><a href="#L445"> 445</a>  def row (rev a b c : Bool) (n : Nat) := (words n).map (mass rev a b c)</span>
+<span id="L446"><a href="#L446"> 446</a>  </span>
+<span id="L447"><a href="#L447"> 447</a>  def atTriple (x : Guess.V) (a b c : Bool) : Nat :=</span>
+<span id="L448"><a href="#L448"> 448</a>    match a, b, c with</span>
+<span id="L449"><a href="#L449"> 449</a>    | false, false, false =&gt; x.a</span>
+<span id="L450"><a href="#L450"> 450</a>    | false, false, true  =&gt; x.b</span>
+<span id="L451"><a href="#L451"> 451</a>    | false, true, false  =&gt; x.c</span>
+<span id="L452"><a href="#L452"> 452</a>    | false, true, true   =&gt; x.d</span>
+<span id="L453"><a href="#L453"> 453</a>    | true, false, false  =&gt; x.e</span>
+<span id="L454"><a href="#L454"> 454</a>    | true, false, true   =&gt; x.f</span>
+<span id="L455"><a href="#L455"> 455</a>    | true, true, false   =&gt; x.g</span>
+<span id="L456"><a href="#L456"> 456</a>    | true, true, true    =&gt; x.h</span>
+<span id="L457"><a href="#L457"> 457</a>  </span>
+<span id="L458"><a href="#L458"> 458</a>  theorem splitRow (r a b c : Bool) (n : Nat) :</span>
+<span id="L459"><a href="#L459"> 459</a>      row r a b c (n+1) =</span>
+<span id="L460"><a href="#L460"> 460</a>        (row r b c false n).map (edge r a b c false * ·) ++</span>
+<span id="L461"><a href="#L461"> 461</a>        (row r b c true n).map (edge r a b c true * ·) := by</span>
+<span id="L462"><a href="#L462"> 462</a>    simp only [row, words, List.map_append, List.map_map, Function.comp_def, mass]</span>
+<span id="L463"><a href="#L463"> 463</a>  </span>
+<span id="L464"><a href="#L464"> 464</a>  theorem scaledSum (s : Nat) (xs : List Nat) :</span>
+<span id="L465"><a href="#L465"> 465</a>      (xs.map (s * ·)).sum = s * xs.sum := by</span>
+<span id="L466"><a href="#L466"> 466</a>    induction xs with</span>
+<span id="L467"><a href="#L467"> 467</a>    | nil =&gt; simp</span>
+<span id="L468"><a href="#L468"> 468</a>    | cons x xs ih =&gt; simp only [List.map_cons, List.sum_cons, Nat.mul_add, ih]</span>
+<span id="L469"><a href="#L469"> 469</a>  </span>
+<span id="L470"><a href="#L470"> 470</a>  theorem normalized (r a b c : Bool) (n : Nat) :</span>
+<span id="L471"><a href="#L471"> 471</a>      (row r a b c n).sum = 51^n := by</span>
+<span id="L472"><a href="#L472"> 472</a>    induction n generalizing a b c with</span>
+<span id="L473"><a href="#L473"> 473</a>    | zero =&gt; rfl</span>
+<span id="L474"><a href="#L474"> 474</a>    | succ n ih =&gt;</span>
+<span id="L475"><a href="#L475"> 475</a>      have h : edge r a b c false + edge r a b c true = 51 := by</span>
+<span id="L476"><a href="#L476"> 476</a>        cases r &lt;;&gt; cases a &lt;;&gt; cases b &lt;;&gt; cases c &lt;;&gt; decide</span>
+<span id="L477"><a href="#L477"> 477</a>      rw [splitRow, List.sum_append, scaledSum, scaledSum, ih, ih, ← Nat.add_mul, h,</span>
+<span id="L478"><a href="#L478"> 478</a>          Nat.pow_succ, Nat.mul_comm]</span>
+<span id="L479"><a href="#L479"> 479</a>  </span>
+<span id="L480"><a href="#L480"> 480</a>  theorem peakRow (r a b c : Bool) (n : Nat) :</span>
+<span id="L481"><a href="#L481"> 481</a>      Guess.peak (row r a b c n) = atTriple (Guess.v r n) a b c := by</span>
+<span id="L482"><a href="#L482"> 482</a>    induction n generalizing a b c with</span>
+<span id="L483"><a href="#L483"> 483</a>    | zero =&gt; cases a &lt;;&gt; cases b &lt;;&gt; cases c &lt;;&gt; rfl</span>
+<span id="L484"><a href="#L484"> 484</a>    | succ n ih =&gt;</span>
+<span id="L485"><a href="#L485"> 485</a>      rw [splitRow, Guess.peakAppend, Guess.peakScale, Guess.peakScale, ih, ih, Guess.v]</span>
+<span id="L486"><a href="#L486"> 486</a>      cases r &lt;;&gt; cases a &lt;;&gt; cases b &lt;;&gt; cases c &lt;;&gt; first | rfl | exact Nat.max_comm _ _</span>
+<span id="L487"><a href="#L487"> 487</a>  </span>
+<span id="L488"><a href="#L488"> 488</a>  def rows (r : Bool) (n : Nat) :=</span>
+<span id="L489"><a href="#L489"> 489</a>    (words 3).map fun bits =&gt;</span>
+<span id="L490"><a href="#L490"> 490</a>      row r (bits[0]!) (bits[1]!) (bits[2]!) n</span>
+<span id="L491"><a href="#L491"> 491</a>  </span>
+<span id="L492"><a href="#L492"> 492</a>  /-- eq:integer. All eight conditional rows normalize. The stationary</span>
+<span id="L493"><a href="#L493"> 493</a>      sum of maxima is obtained directly from the word products. -/</span>
+<span id="L494"><a href="#L494"> 494</a>  theorem guessing (r : Bool) (n : Nat) :</span>
+<span id="L495"><a href="#L495"> 495</a>      (∀ a b c, (row r a b c n).sum = 51^n) ∧</span>
+<span id="L496"><a href="#L496"> 496</a>      Guess.score (rows r n) = Guess.sum r n := by</span>
+<span id="L497"><a href="#L497"> 497</a>    refine ⟨fun a b c =&gt; normalized r a b c n, ?_⟩</span>
+<span id="L498"><a href="#L498"> 498</a>    let f := fun a b c =&gt; row r a b c n</span>
+<span id="L499"><a href="#L499"> 499</a>    change Guess.score [f false false false, f false false true, f false true false,</span>
+<span id="L500"><a href="#L500"> 500</a>      f false true true, f true false false, f true false true, f true true false,</span>
+<span id="L501"><a href="#L501"> 501</a>      f true true true] = _</span>
+<span id="L502"><a href="#L502"> 502</a>    simp only [f, Guess.score, List.map_cons, List.map_nil, List.sum_cons,</span>
+<span id="L503"><a href="#L503"> 503</a>      List.sum_nil, Nat.add_zero, peakRow, atTriple, Guess.sum, Guess.total, Nat.add_assoc]</span>
+<span id="L504"><a href="#L504"> 504</a>  </span>
+<span id="L505"><a href="#L505"> 505</a>  end Words</span>
+<span id="L506"><a href="#L506"> 506</a>  </span>
+<span id="L507"><a href="#L507"> 507</a>  namespace Extract</span>
+<span id="L508"><a href="#L508"> 508</a>  </span>
+<span id="L509"><a href="#L509"> 509</a>  /-- Pairwise minima before the estimate by geometric means. -/</span>
+<span id="L510"><a href="#L510"> 510</a>  def overlaps : List Nat → Nat</span>
+<span id="L511"><a href="#L511"> 511</a>    | [] =&gt; 0</span>
+<span id="L512"><a href="#L512"> 512</a>    | x :: xs =&gt; (xs.map (min x)).sum + overlaps xs</span>
+<span id="L513"><a href="#L513"> 513</a>  </span>
+<span id="L514"><a href="#L514"> 514</a>  theorem cover (x : Nat) (xs : List Nat) :</span>
+<span id="L515"><a href="#L515"> 515</a>      min x (Guess.peak xs) ≤ (xs.map (min x)).sum := by</span>
+<span id="L516"><a href="#L516"> 516</a>    induction xs with</span>
+<span id="L517"><a href="#L517"> 517</a>    | nil =&gt; simp [Guess.peak]</span>
+<span id="L518"><a href="#L518"> 518</a>    | cons y ys ih =&gt;</span>
+<span id="L519"><a href="#L519"> 519</a>      simp only [Guess.peak, List.map_cons, List.sum_cons]</span>
+<span id="L520"><a href="#L520"> 520</a>      omega</span>
+<span id="L521"><a href="#L521"> 521</a>  </span>
+<span id="L522"><a href="#L522"> 522</a>  /-- The pointwise bound on a list of biases cleared of a common denominator. -/</span>
+<span id="L523"><a href="#L523"> 523</a>  theorem maximum (xs : List Nat) : xs.sum ≤ Guess.peak xs + overlaps xs := by</span>
+<span id="L524"><a href="#L524"> 524</a>    induction xs with</span>
+<span id="L525"><a href="#L525"> 525</a>    | nil =&gt; simp [Guess.peak, overlaps]</span>
+<span id="L526"><a href="#L526"> 526</a>    | cons x xs ih =&gt;</span>
+<span id="L527"><a href="#L527"> 527</a>      have h := cover x xs</span>
+<span id="L528"><a href="#L528"> 528</a>      rw [List.sum_cons, Guess.peak, overlaps]</span>
+<span id="L529"><a href="#L529"> 529</a>      omega</span>
+<span id="L530"><a href="#L530"> 530</a>  </span>
+<span id="L531"><a href="#L531"> 531</a>  /-- Outward square-root rounding, in thousandths. -/</span>
+<span id="L532"><a href="#L532"> 532</a>  def x (r : Bool) (s a : Nat) := (Parity.signed r a s).natAbs</span>
+<span id="L533"><a href="#L533"> 533</a>  def up (r : Bool) (s a : Nat) := Nat.sqrt (10^6 * x r s a) + 1</span>
+<span id="L534"><a href="#L534"> 534</a>  def squareSum (r : Bool) :=</span>
+<span id="L535"><a href="#L535"> 535</a>    ((List.range 8).map fun s =&gt; (((List.range 4).map (up r s)).sum)^2).sum</span>
+<span id="L536"><a href="#L536"> 536</a>  </span>
+<span id="L537"><a href="#L537"> 537</a>  /-- eq:round. Each rounded root strictly dominates the true root.</span>
+<span id="L538"><a href="#L538"> 538</a>      Compare the sum of the eight squares to the rational ceilings for d. -/</span>
+<span id="L539"><a href="#L539"> 539</a>  theorem rounding :</span>
+<span id="L540"><a href="#L540"> 540</a>      (∀ r : Bool, ∀ s : Fin 8, ∀ a : Fin 4,</span>
+<span id="L541"><a href="#L541"> 541</a>        10^6 * x r s.val a.val &lt; (up r s.val a.val)^2) ∧</span>
+<span id="L542"><a href="#L542"> 542</a>      1000 * squareSum false &lt; 464 * (8*16*2601*10^6) ∧</span>
+<span id="L543"><a href="#L543"> 543</a>      1000 * squareSum true &lt; 426 * (8*16*2601*10^6) := by</span>
+<span id="L544"><a href="#L544"> 544</a>    set_option maxRecDepth 8192 in</span>
+<span id="L545"><a href="#L545"> 545</a>      set_option maxHeartbeats 4000000 in</span>
+<span id="L546"><a href="#L546"> 546</a>        decide +kernel</span>
+<span id="L547"><a href="#L547"> 547</a>  </span>
+<span id="L548"><a href="#L548"> 548</a>  /-- With b = p/q and d bounded by c/1000, the upper bound at l is</span>
+<span id="L549"><a href="#L549"> 549</a>      below 19/20 of 2^(-h) and the lower bound at l+1 exceeds 21/20 of it.</span>
+<span id="L550"><a href="#L550"> 550</a>      Rank failure costs at most 1/32 of that tolerance at both lengths.</span>
+<span id="L551"><a href="#L551"> 551</a>      Move the correction to the right before clearing denominators. -/</span>
+<span id="L552"><a href="#L552"> 552</a>  def tests (p q c k h l : Nat) : Bool :=</span>
+<span id="L553"><a href="#L553"> 553</a>    let t := 2^l-1</span>
+<span id="L554"><a href="#L554"> 554</a>    let u := 2^(l+1)-1</span>
+<span id="L555"><a href="#L555"> 555</a>    decide (h+l+1+5 ≤ 2*k) &amp;&amp;</span>
+<span id="L556"><a href="#L556"> 556</a>      decide (20*2^h*t*p^k &lt; 19*2*q^k) &amp;&amp;</span>
+<span id="L557"><a href="#L557"> 557</a>      decide (21*2*q^k*1000^k + 20*2^h*(u*(u-1)/2)*c^k*q^k &lt; 20*2^h*u*p^k*1000^k)</span>
+<span id="L558"><a href="#L558"> 558</a>  </span>
+<span id="L559"><a href="#L559"> 559</a>  /-- tab:lengths. Both tolerances with slack for full row rank. -/</span>
+<span id="L560"><a href="#L560"> 560</a>  theorem cutoffs :</span>
+<span id="L561"><a href="#L561"> 561</a>      tests 2433 4624 464 80 64 11 = true ∧ tests 307 612 426 80 64 16 = true ∧</span>
+<span id="L562"><a href="#L562"> 562</a>      tests 2433 4624 464 160 128 21 = true ∧ tests 307 612 426 160 128 32 = true := by</span>
+<span id="L563"><a href="#L563"> 563</a>    decide +kernel</span>
+<span id="L564"><a href="#L564"> 564</a>  </span>
+<span id="L565"><a href="#L565"> 565</a>  /-- Integer comparisons equivalent to 0 &lt; -log₂ b - 4/5 &lt; log₂(b / (c/1000)). -/</span>
+<span id="L566"><a href="#L566"> 566</a>  def rangeTest (p q c : Nat) : Bool :=</span>
+<span id="L567"><a href="#L567"> 567</a>    decide (16*p^5 &lt; q^5) &amp;&amp; decide (c^5*q^10 &lt; 16*p^10*1000^5)</span>
+<span id="L568"><a href="#L568"> 568</a>  </span>
+<span id="L569"><a href="#L569"> 569</a>  theorem rates : rangeTest 2433 4624 464 = true ∧ rangeTest 307 612 426 = true := by</span>
+<span id="L570"><a href="#L570"> 570</a>    decide +kernel</span>
+<span id="L571"><a href="#L571"> 571</a>  </span>
+<span id="L572"><a href="#L572"> 572</a>  end Extract</span>
+<span id="L573"><a href="#L573"> 573</a>  </span>
+<span id="L574"><a href="#L574"> 574</a>  namespace Gap</span>
+<span id="L575"><a href="#L575"> 575</a>  </span>
+<span id="L576"><a href="#L576"> 576</a>  /-- For a = u/(2v), compare the two candidate products in each forward</span>
+<span id="L577"><a href="#L577"> 577</a>      class, in units of 1/(2v)^2. The backward choices are independent. -/</span>
+<span id="L578"><a href="#L578"> 578</a>  theorem products (u v : Nat) (lo : v ≤ u) (hi : u ≤ 2*v) :</span>
+<span id="L579"><a href="#L579"> 579</a>      max (u*u) ((2*v-u)*v) + max (u*v) ((2*v-u)*u) + 2*max (v*u) (v*v)</span>
+<span id="L580"><a href="#L580"> 580</a>        = u*u + 3*(u*v) ∧</span>
+<span id="L581"><a href="#L581"> 581</a>      u*u + u*v + v*u + v*v = (u+v)^2 := by</span>
+<span id="L582"><a href="#L582"> 582</a>    have a : 2*v-u ≤ v := by omega</span>
+<span id="L583"><a href="#L583"> 583</a>    have b : (2*v-u)*v ≤ u*u := Nat.mul_le_mul (Nat.le_trans a lo) lo</span>
+<span id="L584"><a href="#L584"> 584</a>    have c : (2*v-u)*u ≤ u*v := by</span>
+<span id="L585"><a href="#L585"> 585</a>      rw [Nat.mul_comm u v]</span>
+<span id="L586"><a href="#L586"> 586</a>      exact Nat.mul_le_mul_right u a</span>
+<span id="L587"><a href="#L587"> 587</a>    rw [Nat.max_eq_left b, Nat.max_eq_left c, Nat.max_eq_left (Nat.mul_le_mul_left v lo)]</span>
+<span id="L588"><a href="#L588"> 588</a>    constructor</span>
+<span id="L589"><a href="#L589"> 589</a>    · rw [Nat.mul_comm v u]</span>
+<span id="L590"><a href="#L590"> 590</a>      omega</span>
+<span id="L591"><a href="#L591"> 591</a>    · rw [Nat.pow_two, Nat.add_mul, Nat.mul_add, Nat.mul_add]</span>
+<span id="L592"><a href="#L592"> 592</a>      ac_rfl</span>
+<span id="L593"><a href="#L593"> 593</a>  </span>
+<span id="L594"><a href="#L594"> 594</a>  end Gap</span>
+<span id="L595"><a href="#L595"> 595</a>  </span>
+<span id="L596"><a href="#L596"> 596</a>  namespace Sharp</span>
+<span id="L597"><a href="#L597"> 597</a>  </span>
+<span id="L598"><a href="#L598"> 598</a>  /-- All entries are best one-step probabilities scaled by 2h, hence in [h,2h].</span>
+<span id="L599"><a href="#L599"> 599</a>      E(t,b,c) is the excess for incoming (t,c) and outgoing (t,b).</span>
+<span id="L600"><a href="#L600"> 600</a>      Natural subtraction implements the positive part. -/</span>
+<span id="L601"><a href="#L601"> 601</a>  def excess (h t b c : Nat) :=</span>
+<span id="L602"><a href="#L602"> 602</a>    (2*h*max t b - t*(t+b)) + (2*h*max t b - c*(t+b))</span>
+<span id="L603"><a href="#L603"> 603</a>  </span>
+<span id="L604"><a href="#L604"> 604</a>  def g (h t b c : Nat) := 2*h*b - c*(t+b)</span>
+<span id="L605"><a href="#L605"> 605</a>  </span>
+<span id="L606"><a href="#L606"> 606</a>  theorem localBounds (h t b c : Nat) (ht : h ≤ t) (th : t ≤ 2*h)</span>
+<span id="L607"><a href="#L607"> 607</a>      (hc : h ≤ c) (cb : c ≤ b) :</span>
+<span id="L608"><a href="#L608"> 608</a>      excess h t c b + g h t b c ≤ excess h t b c ∧</span>
+<span id="L609"><a href="#L609"> 609</a>      excess h t b c ≤ excess h t c b + g h t b c + h*(max t b - min t b) := by</span>
+<span id="L610"><a href="#L610"> 610</a>    have hb : h ≤ b := Nat.le_trans hc cb</span>
+<span id="L611"><a href="#L611"> 611</a>    have tc := Nat.mul_le_mul_left t (show 2*h ≤ t+c by omega)</span>
+<span id="L612"><a href="#L612"> 612</a>    have tb := Nat.mul_le_mul_left t (show 2*h ≤ t+b by omega)</span>
+<span id="L613"><a href="#L613"> 613</a>    have ct := Nat.mul_le_mul_left c (show 2*h ≤ t+b by omega)</span>
+<span id="L614"><a href="#L614"> 614</a>    have bc := Nat.mul_le_mul_left b (show 2*h ≤ t+c by omega)</span>
+<span id="L615"><a href="#L615"> 615</a>    have hl := Nat.mul_le_mul_right (t+b) ht</span>
+<span id="L616"><a href="#L616"> 616</a>    have cl := Nat.mul_le_mul_right (t+b) hc</span>
+<span id="L617"><a href="#L617"> 617</a>    have bl := Nat.mul_le_mul_right (t+c) hb</span>
+<span id="L618"><a href="#L618"> 618</a>    have htc := Nat.mul_le_mul_right (b-c) th</span>
+<span id="L619"><a href="#L619"> 619</a>    have ch := Nat.mul_le_mul_right (t+b) cb</span>
+<span id="L620"><a href="#L620"> 620</a>    have hu := Nat.mul_le_mul_left h cb</span>
+<span id="L621"><a href="#L621"> 621</a>    have hw := Nat.mul_le_mul_left t cb</span>
+<span id="L622"><a href="#L622"> 622</a>    have hm := Nat.mul_le_mul_left h ht</span>
+<span id="L623"><a href="#L623"> 623</a>    have hv := Nat.mul_le_mul_left h hb</span>
+<span id="L624"><a href="#L624"> 624</a>    unfold excess g</span>
+<span id="L625"><a href="#L625"> 625</a>    rcases Nat.le_total t b with u | u</span>
+<span id="L626"><a href="#L626"> 626</a>    · rw [Nat.max_eq_right u, Nat.min_eq_left u]</span>
+<span id="L627"><a href="#L627"> 627</a>      have he := Nat.mul_le_mul_left h u</span>
+<span id="L628"><a href="#L628"> 628</a>      rcases Nat.le_total t c with v | v</span>
+<span id="L629"><a href="#L629"> 629</a>      · rw [Nat.max_eq_right v]</span>
+<span id="L630"><a href="#L630"> 630</a>        simp only [Nat.two_mul, Nat.add_mul, Nat.mul_add, Nat.mul_sub] at *</span>
+<span id="L631"><a href="#L631"> 631</a>        simp only [Nat.mul_comm] at *</span>
+<span id="L632"><a href="#L632"> 632</a>        constructor &lt;;&gt; omega</span>
+<span id="L633"><a href="#L633"> 633</a>      · rw [Nat.max_eq_left v]</span>
+<span id="L634"><a href="#L634"> 634</a>        simp only [Nat.two_mul, Nat.add_mul, Nat.mul_add, Nat.mul_sub] at *</span>
+<span id="L635"><a href="#L635"> 635</a>        simp only [Nat.mul_comm] at *</span>
+<span id="L636"><a href="#L636"> 636</a>        constructor &lt;;&gt; omega</span>
+<span id="L637"><a href="#L637"> 637</a>    · rw [Nat.max_eq_left u, Nat.max_eq_left (Nat.le_trans cb u), Nat.min_eq_right u]</span>
+<span id="L638"><a href="#L638"> 638</a>      have he := Nat.mul_le_mul_left h u</span>
+<span id="L639"><a href="#L639"> 639</a>      simp only [Nat.two_mul, Nat.add_mul, Nat.mul_add, Nat.mul_sub] at *</span>
+<span id="L640"><a href="#L640"> 640</a>      simp only [Nat.mul_comm] at *</span>
+<span id="L641"><a href="#L641"> 641</a>      constructor &lt;;&gt; omega</span>
+<span id="L642"><a href="#L642"> 642</a>  </span>
+<span id="L643"><a href="#L643"> 643</a>  </span>
+<span id="L644"><a href="#L644"> 644</a>  /-- The nonnegative product (2h-x)(2h-y), rearranged. -/</span>
+<span id="L645"><a href="#L645"> 645</a>  theorem corner (h x y : Nat) (hx : x ≤ 2*h) (hy : y ≤ 2*h) :</span>
+<span id="L646"><a href="#L646"> 646</a>      h*x+h*x+(h*y+h*y) ≤ x*y+(h*h+h*h+(h*h+h*h)) := by</span>
+<span id="L647"><a href="#L647"> 647</a>    have p := Nat.mul_le_mul_right (2*h-x) hy</span>
+<span id="L648"><a href="#L648"> 648</a>    have q := Nat.mul_le_mul_right y hx</span>
+<span id="L649"><a href="#L649"> 649</a>    have w := Nat.mul_le_mul_right (2*h) hx</span>
+<span id="L650"><a href="#L650"> 650</a>    simp only [Nat.two_mul, Nat.add_mul, Nat.mul_add, Nat.mul_sub] at *</span>
+<span id="L651"><a href="#L651"> 651</a>    simp only [Nat.mul_comm] at *</span>
+<span id="L652"><a href="#L652"> 652</a>    omega</span>
+<span id="L653"><a href="#L653"> 653</a>  </span>
+<span id="L654"><a href="#L654"> 654</a>  def common (a b c d : Nat) := (a+b)*(a+c) + (d+b)*(d+c)</span>
+<span id="L655"><a href="#L655"> 655</a>  </span>
+<span id="L656"><a href="#L656"> 656</a>  /-- The signed difference of the two excesses is at most 1/9 of</span>
+<span id="L657"><a href="#L657"> 657</a>      the common contribution for all rational parameters with b ≥ c. -/</span>
+<span id="L658"><a href="#L658"> 658</a>  theorem ninth (h a b c d : Nat) (ha : h ≤ a) (ah : a ≤ 2*h)</span>
+<span id="L659"><a href="#L659"> 659</a>      (hc : h ≤ c) (cb : c ≤ b) (bh : b ≤ 2*h) (hd : h ≤ d) (dh : d ≤ 2*h) :</span>
+<span id="L660"><a href="#L660"> 660</a>      9 * (excess h a b c + excess h d c b) ≤</span>
+<span id="L661"><a href="#L661"> 661</a>        common a b c d + 9 * (excess h a c b + excess h d b c) := by</span>
+<span id="L662"><a href="#L662"> 662</a>    have hb := Nat.le_trans hc cb</span>
+<span id="L663"><a href="#L663"> 663</a>    have ch := Nat.le_trans cb bh</span>
+<span id="L664"><a href="#L664"> 664</a>    have u := (localBounds h a b c ha ah hc cb).2</span>
+<span id="L665"><a href="#L665"> 665</a>    have v := (localBounds h d b c hd dh hc cb).1</span>
+<span id="L666"><a href="#L666"> 666</a>    have w := Nat.mul_le_mul_left h hc</span>
+<span id="L667"><a href="#L667"> 667</a>    have j := Nat.mul_le_mul_left h hb</span>
+<span id="L668"><a href="#L668"> 668</a>    have k := Nat.mul_le_mul_left h hd</span>
+<span id="L669"><a href="#L669"> 669</a>    have l := Nat.mul_le_mul_left h ha</span>
+<span id="L670"><a href="#L670"> 670</a>    have x := Nat.mul_le_mul_left h ah</span>
+<span id="L671"><a href="#L671"> 671</a>    have y := Nat.mul_le_mul_left h dh</span>
+<span id="L672"><a href="#L672"> 672</a>    have z := Nat.mul_le_mul_left h bh</span>
+<span id="L673"><a href="#L673"> 673</a>    unfold common</span>
+<span id="L674"><a href="#L674"> 674</a>    unfold g at u v</span>
+<span id="L675"><a href="#L675"> 675</a>    rcases Nat.le_total a b with s | s</span>
+<span id="L676"><a href="#L676"> 676</a>    · rw [Nat.max_eq_right s, Nat.min_eq_left s] at u</span>
+<span id="L677"><a href="#L677"> 677</a>      have m := Nat.mul_le_mul (Nat.add_le_add_right ha b) (Nat.add_le_add_right ha c)</span>
+<span id="L678"><a href="#L678"> 678</a>      have i := Nat.mul_le_mul_left h s</span>
+<span id="L679"><a href="#L679"> 679</a>      have n := Nat.mul_le_mul_left c ha</span>
+<span id="L680"><a href="#L680"> 680</a>      have a₁ := corner h b c bh ch</span>
+<span id="L681"><a href="#L681"> 681</a>      have a₂ := corner h d b dh bh</span>
+<span id="L682"><a href="#L682"> 682</a>      have a₃ := corner h d c dh ch</span>
+<span id="L683"><a href="#L683"> 683</a>      have a₄ := corner h d d dh dh</span>
+<span id="L684"><a href="#L684"> 684</a>      have a₅ := Nat.mul_le_mul_left c hd</span>
+<span id="L685"><a href="#L685"> 685</a>      have a₆ := Nat.mul_le_mul_left c hb</span>
+<span id="L686"><a href="#L686"> 686</a>      have a₇ := Nat.mul_le_mul hd hd</span>
+<span id="L687"><a href="#L687"> 687</a>      have a₈ := Nat.mul_le_mul hb hd</span>
+<span id="L688"><a href="#L688"> 688</a>      have a₉ := Nat.mul_le_mul_right (c-h) dh</span>
+<span id="L689"><a href="#L689"> 689</a>      have a₁₀ := Nat.mul_le_mul_left (2*h) hc</span>
+<span id="L690"><a href="#L690"> 690</a>      have a₁₁ := Nat.mul_le_mul_left d hc</span>
+<span id="L691"><a href="#L691"> 691</a>      simp only [Nat.two_mul, Nat.add_mul, Nat.mul_add, Nat.mul_sub] at *</span>
+<span id="L692"><a href="#L692"> 692</a>      simp only [Nat.mul_comm] at *</span>
+<span id="L693"><a href="#L693"> 693</a>      omega</span>
+<span id="L694"><a href="#L694"> 694</a>    · rw [Nat.max_eq_left s, Nat.min_eq_right s] at u</span>
+<span id="L695"><a href="#L695"> 695</a>      have m := Nat.mul_le_mul (show h+h ≤ a+b by omega) (show a+h ≤ a+c by omega)</span>
+<span id="L696"><a href="#L696"> 696</a>      have n := Nat.mul_le_mul (show h+h ≤ d+b by omega) (show h+h ≤ d+c by omega)</span>
+<span id="L697"><a href="#L697"> 697</a>      have p := Nat.mul_le_mul hc (show b+b ≤ a+b by omega)</span>
+<span id="L698"><a href="#L698"> 698</a>      have q := Nat.mul_le_mul_left h s</span>
+<span id="L699"><a href="#L699"> 699</a>      simp only [Nat.two_mul, Nat.add_mul, Nat.mul_add, Nat.mul_sub] at *</span>
+<span id="L700"><a href="#L700"> 700</a>      simp only [Nat.mul_comm] at *</span>
+<span id="L701"><a href="#L701"> 701</a>      omega</span>
+<span id="L702"><a href="#L702"> 702</a>  </span>
+<span id="L703"><a href="#L703"> 703</a>  </span>
+<span id="L704"><a href="#L704"> 704</a>  /-- Eight times the two-bit optimum, scaled by the square of 2h. -/</span>
+<span id="L705"><a href="#L705"> 705</a>  def aggregate (h a b c d : Nat) :=</span>
+<span id="L706"><a href="#L706"> 706</a>    common a b c d + excess h a b c + excess h d c b</span>
+<span id="L707"><a href="#L707"> 707</a>  </span>
+<span id="L708"><a href="#L708"> 708</a>  /-- The factor 10/9 after grouping the contexts. Swapping b,c reverses time. -/</span>
+<span id="L709"><a href="#L709"> 709</a>  theorem ratio (h a b c d : Nat) (ha : h ≤ a) (ah : a ≤ 2*h)</span>
+<span id="L710"><a href="#L710"> 710</a>      (hb : h ≤ b) (bh : b ≤ 2*h) (hc : h ≤ c) (ch : c ≤ 2*h)</span>
+<span id="L711"><a href="#L711"> 711</a>      (hd : h ≤ d) (dh : d ≤ 2*h) :</span>
+<span id="L712"><a href="#L712"> 712</a>      9 * aggregate h a b c d ≤ 10 * aggregate h a c b d := by</span>
+<span id="L713"><a href="#L713"> 713</a>    have symmetry : common a c b d = common a b c d := by</span>
+<span id="L714"><a href="#L714"> 714</a>      unfold common</span>
+<span id="L715"><a href="#L715"> 715</a>      ac_rfl</span>
+<span id="L716"><a href="#L716"> 716</a>    unfold aggregate</span>
+<span id="L717"><a href="#L717"> 717</a>    rw [symmetry]</span>
+<span id="L718"><a href="#L718"> 718</a>    rcases Nat.le_total c b with cb | bc</span>
+<span id="L719"><a href="#L719"> 719</a>    · have bound := ninth h a b c d ha ah hc cb bh hd dh</span>
+<span id="L720"><a href="#L720"> 720</a>      omega</span>
+<span id="L721"><a href="#L721"> 721</a>    · have swapped := ninth h d c b a hd dh hb bc ch ha ah</span>
+<span id="L722"><a href="#L722"> 722</a>      have e : common d c b a = common a b c d := by</span>
+<span id="L723"><a href="#L723"> 723</a>        unfold common</span>
+<span id="L724"><a href="#L724"> 724</a>        ac_rfl</span>
+<span id="L725"><a href="#L725"> 725</a>      rw [e] at swapped</span>
+<span id="L726"><a href="#L726"> 726</a>      omega</span>
+<span id="L727"><a href="#L727"> 727</a>  </span>
+<span id="L728"><a href="#L728"> 728</a>  end Sharp</span></pre>

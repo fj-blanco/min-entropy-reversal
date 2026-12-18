@@ -1,0 +1,15 @@
+cff-version: 1.2.0
+message: "Please cite the paper when using these results or checks."
+title: "Finite-Block Min-Entropy under Time Reversal"
+authors:
+  - family-names: Blanco-Romero
+    given-names: Javier
+repository-code: "https://github.com/fj-blanco/min-entropy-reversal"
+preferred-citation:
+  type: generic
+  title: "Finite-Block Min-Entropy under Time Reversal"
+  authors:
+    - family-names: Blanco-Romero
+      given-names: Javier
+  year: 2026
+  url: "https://github.com/fj-blanco/min-entropy-reversal"

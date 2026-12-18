@@ -1,0 +1,176 @@
+{
+  "repository": "fj-blanco/min-entropy-reversal",
+  "commit": "60a807e4d12e0dc45f03f0e3a0a908c48d88b5a0",
+  "proofs": [
+    {
+      "label": "sec:two",
+      "scope": "partial",
+      "step": "the group maxima",
+      "file": "lean/BlockGuessing.lean",
+      "module": "BlockGuessing",
+      "name": "Guess.pairs",
+      "description": "All eight maxima in each direction, their sums and the two-bit baseline.",
+      "line": 41
+    },
+    {
+      "label": "eq:words",
+      "scope": "partial",
+      "step": "the word sums",
+      "file": "lean/BlockGuessing.lean",
+      "module": "BlockGuessing",
+      "name": "Words.guessing",
+      "description": "The word masses normalize in both directions. The row maxima give the recurrence at every length.",
+      "line": 494
+    },
+    {
+      "label": "lem:integer",
+      "scope": "full",
+      "file": "lean/BlockGuessing.lean",
+      "module": "BlockGuessing",
+      "name": "Guess.certificate",
+      "description": "Both vector returns, both extrema with their attaining indices, and the two strict rational comparisons.",
+      "line": 48
+    },
+    {
+      "label": "eq:integer",
+      "scope": "partial",
+      "step": "the bounds at all lengths",
+      "file": "lean/BlockGuessing.lean",
+      "module": "BlockGuessing",
+      "name": "Guess.allLengths",
+      "description": "Homogeneity propagates the two vector returns. The strict bounds hold for every length from two onward.",
+      "line": 107
+    },
+    {
+      "label": "eq:product",
+      "scope": "partial",
+      "step": "the finite product",
+      "file": "lean/BlockGuessing.lean",
+      "module": "BlockGuessing",
+      "name": "Guess.interleave",
+      "description": "For finite tables of integer masses, the sum of row maxima factors across independent copies.",
+      "line": 260
+    },
+    {
+      "label": "eq:split",
+      "scope": "partial",
+      "step": "the cutoff",
+      "file": "lean/BlockGuessing.lean",
+      "module": "BlockGuessing",
+      "name": "Guess.cutoff",
+      "description": "For the explicit recurrence, the products agree through the first round and straddle the baseline thereafter, for all copy counts.",
+      "line": 169
+    },
+    {
+      "label": "prop:history",
+      "scope": "partial",
+      "step": "the example",
+      "file": "lean/BlockGuessing.lean",
+      "module": "BlockGuessing",
+      "name": "History.gain",
+      "description": "At the stated rational parameter the two scores coincide at all odd lengths. Their ratio at every positive even length is 261/220.",
+      "line": 388
+    },
+    {
+      "label": "eq:larger",
+      "scope": "partial",
+      "step": "the rational products",
+      "file": "lean/BlockGuessing.lean",
+      "module": "BlockGuessing",
+      "name": "Gap.products",
+      "description": "The maximizing products for rational parameters after clearing denominators.",
+      "line": 578
+    },
+    {
+      "label": "eq:overlap",
+      "scope": "partial",
+      "step": "the pairwise minima",
+      "file": "lean/BlockGuessing.lean",
+      "module": "BlockGuessing",
+      "name": "Extract.maximum",
+      "description": "For integer lists, the sum is at most the maximum plus all pairwise minima.",
+      "line": 523
+    },
+    {
+      "label": "prop:hash",
+      "scope": "partial",
+      "step": "the four masks",
+      "file": "lean/BlockGuessing.lean",
+      "module": "BlockGuessing",
+      "name": "Parity.biases",
+      "description": "Both rows of the bias table, computed from the five-bit word masses in chronological order.",
+      "line": 296
+    },
+    {
+      "label": "eq:hash",
+      "scope": "partial",
+      "step": "the parity product",
+      "file": "lean/BlockGuessing.lean",
+      "module": "BlockGuessing",
+      "name": "Parity.powers",
+      "description": "The absolute sum over all tuples of independent signed masses gives the two rational powers for any number of copies.",
+      "line": 316
+    },
+    {
+      "label": "eq:round",
+      "scope": "partial",
+      "step": "the root bounds",
+      "file": "lean/BlockGuessing.lean",
+      "module": "BlockGuessing",
+      "name": "Extract.rounding",
+      "description": "All 64 squared comparisons and the two upper bounds on sums of rounded squares.",
+      "line": 539
+    },
+    {
+      "label": "tab:lengths",
+      "scope": "partial",
+      "step": "the eight comparisons",
+      "file": "lean/BlockGuessing.lean",
+      "module": "BlockGuessing",
+      "name": "Extract.cutoffs",
+      "description": "The eight comparisons with margins for full row rank.",
+      "line": 560
+    },
+    {
+      "label": "eq:scaling",
+      "scope": "partial",
+      "step": "the rate inequalities",
+      "file": "lean/BlockGuessing.lean",
+      "module": "BlockGuessing",
+      "name": "Extract.rates",
+      "description": "The strict rational inequalities placing both rates in the stated interval.",
+      "line": 569
+    },
+    {
+      "label": "sec:hash",
+      "scope": "partial",
+      "step": "the threshold",
+      "file": "lean/BlockGuessing.lean",
+      "module": "BlockGuessing",
+      "name": "Parity.threshold",
+      "description": "Exact comparisons of the two one-bit errors with the stated tolerance after substitution of the powers.",
+      "line": 323
+    },
+    {
+      "label": "eq:potential",
+      "scope": "partial",
+      "step": "the edge weights",
+      "file": "lean/BlockGuessing.lean",
+      "module": "BlockGuessing",
+      "name": "Rates.edges",
+      "description": "All sixteen signed differences at the explicit kernel, before perturbing the transition probabilities.",
+      "line": 419
+    },
+    {
+      "label": "eq:sharp",
+      "file": "lean/BlockGuessing.lean",
+      "module": "BlockGuessing",
+      "name": "Sharp.ratio",
+      "scope": "partial",
+      "step": "the rational inequality",
+      "description": "The grouped two-bit scores satisfy the ratio bound for all rational parameters.",
+      "line": 709
+    }
+  ],
+  "sha256": "cb488dd8831484bf8b0f5c471b0fd6b564e92a613ecdc622824aee9e57d9ca52"
+}

@@ -1,0 +1,1786 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,microtype}
+\usepackage[hmargin=24mm,vmargin=19mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,needspace}
+\usepackage{tikz}
+\usepackage{authblk}
+\usepackage[colorlinks=true,allcolors=blue!50!black]{hyperref}
+\usepackage{embedfile}
+% BEGIN generated Lean links
+\DeclareRobustCommand{\LeanProof}[1]{%
+\ifcsname leanlink@#1\endcsname\csname leanlink@#1\endcsname%
+\else\PackageError{lean-links}{Unknown proof #1}{Check the proof map}\fi}
+\expandafter\def\csname leanlink@sec:two\endcsname{{\normalfont\footnotesize\hypertarget{statement.sec:two}{}\hyperlink{proof.sec:two}{\mbox{Lean for the group maxima}}}}
+\expandafter\def\csname leanlink@eq:words\endcsname{{\normalfont\footnotesize\hypertarget{statement.eq:words}{}\hyperlink{proof.eq:words}{\mbox{Lean for the word sums}}}}
+\expandafter\def\csname leanlink@lem:integer\endcsname{{\normalfont\footnotesize\hypertarget{statement.lem:integer}{}\hyperlink{proof.lem:integer}{\mbox{Lean~\texttt{Guess.certificate}}}}}
+\expandafter\def\csname leanlink@eq:integer\endcsname{{\normalfont\footnotesize\hypertarget{statement.eq:integer}{}\hyperlink{proof.eq:integer}{\mbox{Lean for the bounds at all lengths}}}}
+\expandafter\def\csname leanlink@eq:product\endcsname{{\normalfont\footnotesize\hypertarget{statement.eq:product}{}\hyperlink{proof.eq:product}{\mbox{Lean for the finite product}}}}
+\expandafter\def\csname leanlink@eq:split\endcsname{{\normalfont\footnotesize\hypertarget{statement.eq:split}{}\hyperlink{proof.eq:split}{\mbox{Lean for the cutoff}}}}
+\expandafter\def\csname leanlink@prop:history\endcsname{{\normalfont\footnotesize\hypertarget{statement.prop:history}{}\hyperlink{proof.prop:history}{\mbox{Lean for the example}}}}
+\expandafter\def\csname leanlink@eq:larger\endcsname{{\normalfont\footnotesize\hypertarget{statement.eq:larger}{}\hyperlink{proof.eq:larger}{\mbox{Lean for the rational products}}}}
+\expandafter\def\csname leanlink@eq:overlap\endcsname{{\normalfont\footnotesize\hypertarget{statement.eq:overlap}{}\hyperlink{proof.eq:overlap}{\mbox{Lean for the pairwise minima}}}}
+\expandafter\def\csname leanlink@prop:hash\endcsname{{\normalfont\footnotesize\hypertarget{statement.prop:hash}{}\hyperlink{proof.prop:hash}{\mbox{Lean for the four masks}}}}
+\expandafter\def\csname leanlink@eq:hash\endcsname{{\normalfont\footnotesize\hypertarget{statement.eq:hash}{}\hyperlink{proof.eq:hash}{\mbox{Lean for the parity product}}}}
+\expandafter\def\csname leanlink@eq:round\endcsname{{\normalfont\footnotesize\hypertarget{statement.eq:round}{}\hyperlink{proof.eq:round}{\mbox{Lean for the root bounds}}}}
+\expandafter\def\csname leanlink@tab:lengths\endcsname{{\normalfont\footnotesize\hypertarget{statement.tab:lengths}{}\hyperlink{proof.tab:lengths}{\mbox{Lean for the eight comparisons}}}}
+\expandafter\def\csname leanlink@eq:scaling\endcsname{{\normalfont\footnotesize\hypertarget{statement.eq:scaling}{}\hyperlink{proof.eq:scaling}{\mbox{Lean for the rate inequalities}}}}
+\expandafter\def\csname leanlink@sec:hash\endcsname{{\normalfont\footnotesize\hypertarget{statement.sec:hash}{}\hyperlink{proof.sec:hash}{\mbox{Lean for the threshold}}}}
+\expandafter\def\csname leanlink@eq:potential\endcsname{{\normalfont\footnotesize\hypertarget{statement.eq:potential}{}\hyperlink{proof.eq:potential}{\mbox{Lean for the edge weights}}}}
+\expandafter\def\csname leanlink@eq:sharp\endcsname{{\normalfont\footnotesize\hypertarget{statement.eq:sharp}{}\hyperlink{proof.eq:sharp}{\mbox{Lean for the rational inequality}}}}
+\newcommand{\LeanVersion}{cb488dd88314}
+% END generated Lean links
+\newcommand{\LeanRow}[4]{%
+  \par\smallskip\noindent\hypertarget{proof.#1}{}%
+  \hyperlink{statement.#1}{\texttt{#2}}\hfill{\small #3}\par
+  \nopagebreak\noindent #4\par}
+\hypersetup{pdftitle={Finite-Block Min-Entropy under Time Reversal},
+            pdfauthor={Javier Blanco-Romero}}
+\setlength{\emergencystretch}{1em}
+\clubpenalty=10000
+\widowpenalty=10000
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\Prb}{\mathbb P}
+\newcommand{\bits}{\{0,1\}}
+\newcommand{\hs}{h_{\mathrm{Sh}}}
+\newcommand{\hb}{H_{\mathrm{bin}}}
+\definecolor{forward}{HTML}{075D74}
+\definecolor{backward}{HTML}{A33D1A}
+
+\title{\textbf{Finite-Block Min-Entropy under Time Reversal}}
+\author{Prompted by Javier Blanco-Romero\thanks{\href{mailto:frblanco@pa.uc3m.es}{\texttt{frblanco@pa.uc3m.es}}}}
+\affil{Department of Telematic Engineering, Universidad Carlos III de Madrid, Legan\'es, Madrid, Spain}
+\renewcommand\Authfont{\large\itshape}
+\renewcommand\Affilfont{\small\itshape}
+\date{}
+
+\begin{document}
+\setlength{\abovedisplayskip}{8pt plus 2pt minus 4pt}
+\setlength{\belowdisplayskip}{8pt plus 2pt minus 4pt}
+\maketitle
+
+\begin{abstract}
+Knowing the bits just before a block can make it easier to guess than
+knowing the same number of bits just after it. We construct stationary
+binary Markov sources for which the min-entropy rate predicts the exact
+guessing probability in both directions up to any prescribed length.
+At every greater length the forward probability exceeds the prediction
+and the backward probability falls below it. Order three is the first
+binary Markov order at which the two probabilities can differ.
+For two-bit guesses at order three with uniform triples, the sharp
+ratio of success probabilities is $10/9$. The direction also affects how
+many bits a public random linear hash can
+produce at a given distance from uniform. For a uniform 320-bit block at tolerance $2^{-128}$, the maximum is 21 bits
+when the preceding 480 bits are public and 32 when the following 480 bits
+are public.
+\end{abstract}
+
+\noindent\textit{Keywords} \quad Min-entropy, time reversal, block prediction, universal hashing.
+
+\section{Introduction}
+
+Suppose the min-entropy rate of a binary source gives the exact probability
+of guessing the next bit. We square that probability for two bits, cube it
+for three, and continue up to 64. At each length the best possible guess
+succeeds exactly as often as the rate predicts.
+
+Table~\ref{tab:128} gives the result at 128 bits for a source with this
+property. We see 192 consecutive bits and make one guess for the entire
+block to their right or left. The target and the observed string are
+each uniform. Their dependence determines the chance of a correct guess.
+
+\begin{table}[h]
+\centering
+\caption{Guessing a 128-bit block. The middle row extrapolates the
+min-entropy rate of Section~\ref{sec:three}. The last column gives the
+ratio of the success probability to the extrapolation.}
+\label{tab:128}
+\begin{tabular}{lrr}
+\toprule
+Observation & Min-entropy (bits) & Relative success\\
+\midrule
+Preceding 192 bits & $63.27$ & $2.08$\\
+Rate extrapolation & $64.32$ & $1.00$\\
+Following 192 bits & $64.95$ & $0.65$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Even the exact optimal success probabilities through length 64 leave
+the sign of the extrapolation error at length 128 undetermined.
+Labeled word frequencies carry more information. A predictor that sees
+each correct bit before guessing the next also has a different task.
+
+The example uses 64 independent copies of a source with memory three.
+Reading one bit from each copy in turn delays the disagreement until the
+first copy is used twice. This gives any desired length of agreement.
+For the same family, the average conditional collision probability agrees
+in both directions at every length. Section~\ref{sec:hash} shows why the same linear hash family can give
+different maximum output lengths at a common error tolerance.
+
+\section{Block guessing in the two directions}\label{sec:task}
+
+Let $(X_t)_{t\in\mathbb Z}$ be a stationary binary Markov source of order
+$p\ge1$ with positive transitions. We write $X_i^j=(X_i,\ldots,X_j)$ for consecutive bits.
+For a target $W=X_1^n$ of length $n\ge1$ the observation consists of $m$
+adjacent bits, either $S_+=X_{1-m}^0$ or $S_-=X_{n+1}^{n+m}$. The case $m=0$
+corresponds to an empty observation. Write $P(w)$ for the stationary probability
+of a word $w$. Choosing the most likely target $w\in\bits^n$ for each
+observation $s\in\bits^m$ gives the optimal success probabilities
+\begin{equation}\label{eq:guess}
+ G_{+,m}(n)=\sum_s\max_w P(sw),\qquad
+ G_{-,m}(n)=\sum_s\max_w P(ws).
+\end{equation}
+We average the probabilities before taking the logarithm. In bits this
+gives the average conditional min-entropy of Dodis et al.~\cite{dodis},
+\[
+ H_{\pm,m}(n)=\widetilde H_\infty(W\mid S_\pm)
+ =-\log_2\mathbb E_{s\sim S_\pm}\max_w\Prb(W=w\mid S_\pm=s)
+ =-\log_2 G_{\pm,m}(n).
+\]
+All logarithms below are to base two. We omit $m$ when the full context
+$m=p$ is visible. The Markov property makes any further observations on
+that side redundant.
+
+With no observation the common optimum is $M(n)=\max_w P(w)$. Denote the
+min-entropy rate by $h=\lim_{n\to\infty}(-\log M(n))/n$ and the Shannon
+entropy rate by $\hs$. We can always ignore the observation, and each summand
+in~\eqref{eq:guess} is at most $M(n)$. Hence
+$M(n)\le G_{\pm,m}(n)\le 2^mM(n)$. For every fixed $m$ the conditional
+min-entropy per bit $H_{\pm,m}(n)/n$ therefore tends to $h$. The excess
+$D_{\pm,m}(n)$ over $nh$ measures the error in the predicted success probability,
+\begin{equation}\label{eq:diff}
+ D_{\pm,m}(n)=H_{\pm,m}(n)-nh,\qquad
+ \frac{G_{\pm,m}(n)}{2^{-nh}}=2^{-D_{\pm,m}(n)} .
+\end{equation}
+Overestimating the entropy by one bit doubles the chance of success
+relative to the prediction.
+
+Conditional Shannon entropy agrees in both directions by the chain rule.
+It is the entropy of $n+m$ consecutive bits less that of $m$ consecutive
+bits. With uniform $p$-bit contexts even the largest conditional success
+probability over all contexts is the same on both sides, namely
+$2^pM(n+p)$. The average can depend on the direction.
+
+\begin{theorem}\label{thm:main}
+There is a nonempty open set of pairs $(\hs,h)$ of Shannon and min-entropy
+rates with the following property. For every pair in the set and every
+integer $k\ge1$ there is a stationary binary source of Markov
+order $p=3k$ with these rates, positive transitions and uniform $p$-bit blocks.
+With the full context visible,
+\begin{align}
+ H_+(n)=H_-(n)&=nh &&(1\le n\le k),\label{eq:flat}\\
+ H_+(n)&<nh<H_-(n) &&(n>k).\label{eq:split}
+\end{align}
+For $1\le n\le k$ and every $m\ge0$, the sorted list of conditional probabilities
+of the $2^n$ target words has the same distribution in both directions.
+Order three is the least binary Markov order at which the two guessing
+probabilities can differ.
+\end{theorem}
+
+Reversal assigns to each word the forward probability of its reversal.
+Both sources have the same lists of word probabilities at every length,
+including multiplicities. Even with all the short prediction scores, these
+lists leave the direction of the strict inequalities undetermined.
+
+\subsection{Prediction and entropy rates}
+
+Forward and reverse descriptions of a stationary process can require different
+amounts of stored information~\cite{ellison}. Here the reader receives a fixed
+number of symbols in either direction. The quantity of interest is the chance
+of guessing the next block in a single attempt. The dependence of predictor
+scores on target length was studied for binary autoregressive sources
+in~\cite{ml}. Skorski and G\"unl\"u~\cite[Theorems 5 and 8]{skorski} bound
+the min-entropy rate in terms of parity biases and compute the block
+min-entropy of a noisy parity recurrence.
+
+At fixed short-block probabilities and Shannon rate the min-entropy rate
+itself can vary~\cite{fixed}. In Theorem~\ref{thm:main} both rates are fixed.
+The common asymptotic rate follows from the cycle formula of Kamath and
+Verd\'u~\cite[Theorem 2]{kamath}. The finite corrections on context graphs
+are eventually periodic~\cite{context,csr}. Appendix~\ref{sec:period} extends
+this observation to partial history. We first prove the result for one
+rate pair and vary the rates in Appendix~\ref{sec:robust}.
+
+\section{A source of order three}\label{sec:three}
+
+In context $abc$, listed oldest bit first, copy $a$ with probability $q_{bc}$
+and emit $1-a$ otherwise. In the order $00,01,10,11$ take
+\begin{equation}\label{eq:weights}
+ q=\frac1{51}(31,3,24,13).
+\end{equation}
+The uniform distribution is stationary because the two incoming probabilities
+$q_{bc}$ and $1-q_{bc}$ at every triple $bcd$ sum to one. The probability of $abcd$
+is $q_{bc}/8$ if $a=d$ and $(1-q_{bc})/8$ otherwise. Reading the four bits backwards
+interchanges $bc$ and $cb$, so the copy probabilities of the reversed
+source are $(31,24,3,13)/51$. Since $q_{00}\ne1/2$, the oldest bit matters.
+
+Conversely, uniformity forces the two incoming probabilities to sum to one,
+so every order-three binary kernel with uniform triples has this form.
+Reversal permutes the four best one-bit probabilities
+$\max\{q_{bc},1-q_{bc}\}$. For~\eqref{eq:weights} their average is
+\[
+ r=\frac{31+48+27+38}{4\cdot51}=\frac{12}{17}.
+\]
+The alternating cycle $010,101,010$ uses the probabilities $27/51$ and
+$48/51$. Their geometric mean is also $r$. We verify below that this cycle
+determines the rate and that the two stationary averages lie on opposite
+sides of $r^n$ for every $n\ge2$.
+
+\subsection{The two-bit guess}\label{sec:two}
+
+At length two we can do the calculation by hand. Each five-bit word has
+probability equal to the product of two transition numerators divided by
+$8\cdot51^2=20808$. Group the 32 words by their first three bits for a
+forward guess and by their last three for a backward guess. Sorting the
+eight maxima gives the following lists (\LeanProof{sec:two}).
+\[
+\begin{array}{c@{\qquad}rrrrrrrr}
+ \text{Forward}  &961&\mathbf{1026}&1152&1296&1296&1444&1488&1824\\
+ \text{Backward} &\mathbf{837}&961&1152&1296&1296&1444&1488&1824 .
+\end{array}
+\]
+Seven entries are common to both lists. Replacing $837$ by $1026$ carries
+the sum across the prediction from the one-bit guess,
+\[
+ G_-(2)=\frac{10298}{20808}
+ <r^2=\frac{10368}{20808}
+ <\frac{10487}{20808}=G_+(2).
+\]
+
+\subsection{An integer calculation}\label{sec:certificate}
+
+Let $g_n(abc)$ be the largest conditional probability of an $n$-bit
+continuation from $abc$, in the direction under consideration. Put
+$V_n=51^n g_n$ and let $w$ denote the four integer numerators of the
+corresponding copy probabilities. With $\bar a=1-a$ we have $V_0\equiv1$ and
+\begin{equation}\label{eq:integer}
+ V_{n+1}(abc)=\max\{w_{bc}V_n(bca),\ (51-w_{bc})V_n(bc\bar a)\}.
+\end{equation}
+Grouping words by their first bit gives the two terms. Each row of
+word numerators sums to $51^n$. Thus, with $S_n=\sum_u V_n(u)$ over all
+eight triples, $G_\pm(n)/r^n=S_n/(8\cdot36^n)$\label{eq:words}
+(\LeanProof{eq:words}).
+
+\begin{lemma}[{\LeanProof{lem:integer}}]\label{lem:integer}
+In the two directions $V_{t+2}=36^2 V_t$ at the times $t$ below.
+The last column gives the minimum forward ratio and maximum backward
+ratio $S_n/(8\cdot36^n)$ over $2\le n\le t+1$.
+\[
+\begin{array}{lcccl}
+\toprule
+ & w & t & n\text{ at extremum} & \text{Extremum}\\
+\midrule
+ \text{Forward} &(31,3,24,13)&20&21&\min=153876607/153055008>201/200\\
+ \text{Backward}&(31,24,3,13)&34&2&\max=5149/5184<199/200\\
+\bottomrule
+\end{array}
+\]
+\end{lemma}
+
+\begin{proof}
+Iterate~\eqref{eq:integer} in binary order $000,\ldots,111$.
+For a context numbered $i=4a+s$ with $s=2b+c$, the update reads
+\[
+ V_{n+1}[i]=\max\{w_s V_n[2s+a],(51-w_s)V_n[2s+1-a]\}.
+\]
+Start with eight ones. At each step from $2$ through $t+1$ compare
+$S_n/36^n$ with the running extremum by cross multiplication.
+One further step gives $V_{t+2}-1296 V_t=(0,0,0,0,0,0,0,0)$ in both cases.
+\end{proof}
+
+Multiplying a vector by a positive constant multiplies its update by
+the same constant. Hence the equality propagates by induction. The
+ratios $G_\pm(n)/r^n$ repeat with period two from the indicated times
+and stay bounded above and away from zero. Taking logarithms gives
+$h=-\log r$. Both strict bounds hold for every $n\ge2$
+(\LeanProof{eq:integer}).
+
+\subsection{Minimal order}
+
+Stationarity gives $P(001)=P(100)$ by balancing the pair
+$00$, and $P(011)=P(110)$ by balancing $11$. The remaining triples are
+palindromes. A chain of order at most two is determined on its support by
+its triple probabilities, so reversing it preserves the distribution.
+
+\section{An arbitrary length of agreement}\label{sec:interleave}
+
+Take $k$ independent copies of the order-three source. Read one bit from each
+copy in turn and return to the first. A shift by one place permutes the
+independent copies and advances one by a step. Stationarity of each copy
+preserves their joint distribution.
+The next output uses the bits at lags $k,2k,3k$. Every block of length $3k$
+contains a triple from each copy and is uniform. Changing the bit at lag
+$3k$ can change the transition probability, so the order is exactly $3k$.
+The conditional Shannon entropy of the next bit given the past is that of
+the active copy, and the Shannon rate is unchanged.
+
+Write $G^{(k)}_\pm$ for the resulting full-context probabilities, with
+$G^{(1)}_\pm(0)=1$. For $n=jk+s$, $0\le s<k$, exactly $s$ copies contribute
+$j+1$ bits each and the others contribute $j$. Conditional word probabilities
+factor over the copies. Each factor can be maximized separately, and the
+contexts are independent. The resulting product holds in both directions
+(\LeanProof{eq:product}).
+\begin{equation}\label{eq:product}
+ G^{(k)}_\pm(n)=G^{(1)}_\pm(j)^{k-s}G^{(1)}_\pm(j+1)^s .
+\end{equation}
+Taking logarithms and dividing by $n$ gives the same limiting rate $h$.
+Through length $k$ each copy is used at most once and contributes $r$ when
+used. At every greater length at least one copy is used twice or more.
+Lemma~\ref{lem:integer} gives the strict inequalities in~\eqref{eq:split}
+(\LeanProof{eq:split}).
+
+\subsection{Conditional probabilities of short blocks}
+
+Sort the conditional probabilities of the $2^n$ target words in decreasing
+order. This list varies with the observed word. When $n\le k$ each active
+copy supplies one bit. With fewer than three observed bits of that copy
+its two probabilities are both $1/2$. Otherwise they are $q_{bc}$ and
+$1-q_{bc}$ in some order, with $bc$ uniform. Reversal permutes the four
+possible suffixes.
+
+Counting outwards from the boundary, target bit $i$ and observed bit
+$k-i+1$ belong to the same copy. Earlier observations in that copy are
+spaced $k$ apart. The counts for any history length $m$ thus agree in both
+directions. The probability pairs are independent across copies, so taking
+all products and sorting gives the same distribution in either direction.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=1.27cm,y=.55cm,font=\small]
+  \foreach \y in {-3,-2,-1,1,2,3,4,5}{
+    \draw[black!12] (0,\y) -- (10,\y);
+  }
+  \foreach \y in {-3,-2,-1,0,1,2,3,4,5}{
+    \node[anchor=east] at (-.08,\y) {$\y$};
+  }
+  \draw[black!50] (0,-3.6) -- (0,5.25);
+  \draw[black!50] (0,0) -- (10,0);
+  \foreach \x in {0,...,10}{
+    \draw[black!50] (\x,-3.6) -- (\x,-3.76);
+    \node[below] at (\x,-3.76) {\pgfmathparse{int(64*\x)}\pgfmathresult};
+  }
+  \draw[black!50] (0,-3.6) -- (10,-3.6);
+  \node[rotate=90] at (-.88,.8) {Difference $H_\pm(n)-nh$ (bits)};
+  \node at (5,-5.22) {Target length $n$ (bits)};
+  \draw[very thick] (0,0) -- (1,0);
+  \draw[forward,very thick] plot[mark=*,mark size=1.6pt] coordinates {
+    (1,0) (2,-1.05372) (3,-2.42867) (4,-.54853) (5,-.63491)
+    (6,-2.29714) (7,-2.38042) (8,-2.89670) (9,-3.24942) (10,-1.21917)};
+  \draw[backward,very thick] plot[mark=square*,mark size=1.55pt] coordinates {
+    (1,0) (2,.62550) (3,1.37697) (4,4.82824) (5,3.28667)
+    (6,2.16773) (7,2.11048) (8,1.83096) (9,1.21178) (10,1.24040)};
+  \node[backward,anchor=west] at (5.4,3.85) {Backward};
+  \node[forward,anchor=west] at (1.05,-2.95) {Forward};
+\end{tikzpicture}
+\caption{Guessing in the two directions with $k=64$ and $192$ visible bits.
+The curves agree through bit $64$. Each marker gives the difference after
+another complete round of the copies. The straight segments give the exact
+intermediate values at every integer length by~\eqref{eq:product}.}
+\label{fig:gap}
+\end{figure}
+
+For a fixed source, dividing the difference in Figure~\ref{fig:gap} by $n$
+makes it vanish in the limit. The convergence is not uniform in memory.
+Indeed, for the explicit source~\eqref{eq:weights} at $n=2k$,
+\begin{equation}\label{eq:ratio}
+ \frac{G^{(k)}_+(2k)}{G^{(k)}_-(2k)}
+ =\left(\frac{10487}{10298}\right)^k .
+\end{equation}
+The resulting gap per bit is
+$\tfrac12\log(10487/10298)\simeq0.01312$ for every $k$.
+Write $H_\pm^{(k)}=-\log G_\pm^{(k)}$. Whenever $n>k$, exactly
+$\min\{k,n-k\}$ copies contribute at least two bits each. Applying
+Lemma~\ref{lem:integer} to each of these copies gives
+\begin{equation}\label{eq:gap}
+ H_-^{(k)}(n)-H_+^{(k)}(n)>\min\{k,n-k\}\log(201/199).
+\end{equation}
+
+\subsection{Estimating a longer block from shorter ones}
+
+Suppose we know both rates, the list of unconditional word probabilities
+in decreasing order at every length, and the distribution of the sorted
+conditional lists for every history length and every target length up to $k$.
+We wish to estimate $H_+(2k)/(2k)$ from these summaries alone.
+
+Reversal permutes the unconditional probabilities. Agreement of the
+forward conditional lists follows from Theorem~\ref{thm:main}. By~\eqref{eq:ratio},
+any estimate based on these data has absolute error at least
+$\tfrac14\log(10487/10298)\simeq0.00656$ bits per output for one of the
+two sources, since the error is at least half the distance between the answers.
+The restriction to sorted lists matters. The labeled probabilities of all
+$(3k+1)$-bit words would determine the transition kernel.
+
+\section{Partial history and the sign of the correction}\label{sec:partial}
+
+The preceding example fixes the observation length and changes sides.
+We can also cross the rate by revealing one more bit on the same side.
+Since a reader can ignore it, $D_{+,m}(n)$ is nonincreasing in $m$.
+The extra bit can matter at every even length and at no odd length.
+
+Consider a binary source that repeats the last bit with probability $v$ after
+two equal bits (state $E$) and $u=2(1-v)$ after two different bits (state $F$).
+Take $1/2<v<2-\sqrt2$. Since a repeat leads to $E$ and a flip to $F$,
+stationarity gives $\Prb(E)=u/(1-v+u)=2/3$. Complement symmetry makes
+each bit fair, so the probability of a repeat given the last bit alone is
+also $2/3$. We suppress the direction subscript in this section.
+
+\begin{proposition}\label{prop:history}
+For $1-\sqrt2/3<v<(7-\sqrt{13})/6$, the sign of
+$H_m(n)/n-h$ depends only on the visible history length and the parity of $n$
+as follows.
+\[
+\begin{array}{lcc}
+\toprule
+\text{Visible history}& n\text{ odd}& n\text{ even}\\
+\midrule
+\text{None}&+&+\\
+\text{Last bit}&-&+\\
+\text{Last two bits}&-&-\\
+\bottomrule
+\end{array}
+\]
+The two informed readers have the same success probability at every odd length.
+\end{proposition}
+
+\begin{proof}
+Let $g(t)$ and $f(t)$ be the largest continuation probabilities from $E$
+and $F$, with $g(0)=f(0)=1$. From $F$, move the first repeat to the front
+and replace the preceding flips by repeats in $E$. This preserves the factor
+$u$ and the state at the end of the segment, and replaces each $1-u$ by
+$v>1-u$. A string of repeats is also more likely than a string of flips of the same length. Hence $f(t)=u g(t-1)$ for $t\ge1$.
+
+From $E$ we can repeat once or flip and then repeat to return to $E$.
+Thus $g(1)=v$ and for $t\ge2$,
+\[
+ g(t)=\max\{v g(t-1),\,u(1-v)g(t-2)\}.
+\]
+Put $\lambda=\sqrt{u(1-v)}=\sqrt2(1-v)>v$. Induction gives
+$g(2j)=\lambda^{2j}$ and $g(2j+1)=v\lambda^{2j}$, so $h=-\log \lambda$.
+
+With one bit visible, guessing a repeat first gives $(2/3)g(n-1)$ and
+guessing a flip first gives $(1/3)f(n-1)$. The repeat is optimal since
+$2g(t)\ge2v g(t-1)\ge u g(t-1)$ for $t\ge1$. With no history, the first
+guess costs a fair bit and supplies the last bit on success. Therefore
+\[
+ G_0(n+1)=\tfrac12G_1(n),\qquad
+ G_1(n)=\tfrac23g(n-1),\qquad
+ G_2(n)=\tfrac13\bigl(2g(n)+f(n)\bigr).
+\]
+For $n\ge2$, $G_0(n)/\lambda^n\le 1/(3\lambda^2)<1$ since $\lambda>2-\sqrt2>1/\sqrt3$.
+Also $G_0(1)=1/2<\lambda$. At odd lengths the two informed ratios are
+$2/(3\lambda)>1$ by the lower bound on $v$. At even lengths they are
+\[
+ \frac{G_1(n)}{\lambda^n}=\frac{v}{3(1-v)^2}<1,\qquad
+ \frac{G_2(n)}{\lambda^n}=\frac23+\frac{v}{3(1-v)}>1 .
+\]
+The first inequality is equivalent in this range to the upper bound on $v$.
+\end{proof}
+
+At $v=11/20$ the one-bit and two-bit readers both guess the next bit
+correctly with probability $2/3$. For two target bits their probabilities are
+$11/30$ and $87/200$, on either side of $\lambda^2=81/200$. The extra bit of
+history multiplies success by $261/220$ at every even length and by one at
+every odd length (\LeanProof{prop:history}).
+A comparison restricted to odd lengths would miss the
+benefit of the second bit of history entirely.
+
+\section{Conditional collisions and the directional gap}\label{sec:bound}
+
+The dependence on direction disappears if we draw two words independently
+from the conditional distribution and ask how often they agree. For any stationary
+source whose $p$-bit blocks are uniform, write $p_s(w)=\Prb(W=w\mid S_\pm=s)$
+in the direction under consideration, with $m=p$. The average collision
+probability is
+\begin{equation}\label{eq:collision}
+ C(n)=\mathbb E_s\sum_w p_s(w)^2
+     =2^p\sum_{x\in\bits^{n+p}}P(x)^2 .
+\end{equation}
+Grouping by either end gives the same sum of squares. Within each group
+the sum of squares lies between the square of the maximum and the maximum
+itself. Averaging and applying Jensen's inequality gives
+\begin{equation}\label{eq:upper}
+ \max\{G_+(n)^2,G_-(n)^2\}\le C(n)\le\min\{G_+(n),G_-(n)\}.
+\end{equation}
+For uniform $p$-bit contexts the larger entropy is therefore at most
+twice the smaller. Both are at most $n$, so their difference is at most
+$n/2$. The bounds using $M(n)$ in Section~\ref{sec:task} also give the
+bound $p$, even without uniformity. Thus under the uniformity hypothesis
+\[
+ |H_+(n)-H_-(n)|\le\min\{p,n/2\}.
+\]
+For $p=3k$ and $n\ge2k$,~\eqref{eq:gap} gives a difference of at least
+$(p/3)\log(201/199)$. The supremum of the gap in this class grows linearly
+with memory throughout this range. The lower bound uses the source
+from Theorem~\ref{thm:main}, for which the short guesses agree with
+the rate. Dropping this requirement leaves room for a larger gap.
+
+\subsection{The gap at two thirds of the memory length}\label{sec:larger}
+
+For each $k\ge1$ let $\Gamma_k$ be the supremum of
+$|H_+(2k)-H_-(2k)|/(3k)$ over stationary binary sources of Markov order
+$3k$ with positive transitions and uniform $3k$-bit blocks. The example
+in~\eqref{eq:ratio} gives about $0.00875$ bits per bit of memory.
+Allowing the one-bit prediction to differ from the rate gives
+\[
+ \frac13\log(10/9)\le\Gamma_k\le\frac13,\qquad
+ \frac13\log(10/9)\simeq0.05067 .
+\]
+
+To prove the lower bound take $q=(a,1/2,a,1/2)$ with $1/2<a<1$ in the
+order-three model. The copy probability depends only on the last bit.
+If that bit is zero and the oldest bit is zero, copying twice gives
+$a^2$. If the oldest bit is one, copying first gives $a/2$, at least
+as much as the alternative $a(1-a)$. When the last bit is one, emitting
+zero first gives $a/2$ for either oldest bit.
+
+In reverse the copy probability depends only on the middle bit. The
+middle and last bits of the starting triple therefore determine the two
+best factors before either guess is made. These bits are independent and
+fair. Averaging gives (\LeanProof{eq:larger})
+\begin{equation}\label{eq:larger}
+ G_+(2)=\frac{a^2+3a/2}{4},\qquad G_-(2)=\frac{(a+1/2)^2}{4}.
+\end{equation}
+The ratio tends to $10/9$ as $a\uparrow1$. Interleaving raises it to
+the $k$th power, proving the bound without using a zero transition.
+The all-zero loop attains the largest edge probability $a$, so
+$2^{-h}=a$. The one-bit optimum $(a+1/2)/2$ is smaller.
+Here the gap is larger, but the extrapolation already fails at one bit.
+
+\subsection{Optimality for a two-bit guess}\label{sec:sharp}
+
+For uniform triples the factor $10/9$ is sharp. In fact,
+\begin{equation}\label{eq:sharp}
+ \frac{9}{10}\le\frac{G_+(2)}{G_-(2)}\le\frac{10}{9},
+ \qquad \Gamma_1=\tfrac13\log(10/9).
+\end{equation}
+The same coefficient is optimal for interleavings of identical order-three
+sources in this class, by~\eqref{eq:product}. Determining $\Gamma_k$ over
+all sources in Section~\ref{sec:larger} remains open for $k>1$.
+
+Write $(a,b,c,d)$ for the four numbers $\max(q_{ij},1-q_{ij})$ in
+binary order. All lie in $[1/2,1]$. Reversal exchanges $b,c$, so we may
+assume $b\ge c$ when bounding the absolute difference of the two scores.
+
+First fix the last two bits of a triple and vary the oldest bit.
+Let $x$ be the best first-step probability, and let $y\ge z$ be the two
+best second-step probabilities after the two possible first emissions.
+For one oldest bit the more likely emission leads to $y$, and for the
+other it leads to $z$. The sum of the two optima is
+\[
+ xy+\max\{xz,(1-x)y\}=x(y+z)+[y-x(y+z)]_+,
+ \qquad [w]_+=\max(w,0).
+\]
+The last term measures the gain from changing the first guess.
+For triples ending in zero, $x$ runs over $a,c$ and the next two
+probabilities are $a,b$. For triples ending in one the respective
+pairs are $b,d$ and $c,d$. Put
+\[
+ T=(a+b)(a+c)+(d+b)(d+c),\quad
+ E(t,b,c)=[\max(t,b)-t(t+b)]_+ + [\max(t,b)-c(t+b)]_+ .
+\]
+Then $8G_+(2)=T+E(a,b,c)+E(d,c,b)$, and swapping $b,c$ gives $8G_-(2)$.
+With $F(t)=E(t,b,c)-E(t,c,b)$ it suffices to show
+$9|F(a)-F(d)|\le T$, since both scaled scores are at least $T$.
+
+Set $g(t)=[b-c(t+b)]_+$. We claim that
+\[
+ g(t)\le F(t)\le g(t)+\tfrac12|b-t|.
+\]
+For $t\le b$ the second terms in the two excesses are $g(t)$ and zero.
+Since $t+s\ge1$, the first term reduces to $[s-t(t+s)]_+$ for $s=b,c$.
+It increases weakly with $s$ and at $s=b$ is at most $(b-t)/2$.
+For $t\ge b$ both first terms vanish and $g(t)=0$. The difference of
+the remaining terms is nonnegative and at most
+$[t-c(t+b)]_+\le(t-b)/2$.
+
+By symmetry in $a,d$ it suffices to bound $F(a)-F(d)$. If $a\ge b$,
+this is at most $(a-1/2)/2$, while $T\ge a+3/2\ge9(a-1/2)/2$.
+In the remaining case $a\le b$, we claim that for $z=\min(c,1-d/2)$
+\[
+ F(a)-F(d)\le (b-1/2)/2+z(d-1/2).
+\]
+Since $g$ decreases at most at rate $c$, we have
+$g(a)-g(d)\le c(d-1/2)$. If $c>1-d/2$, use instead
+$g(a)\le[1-3z/2]_+\le z(d-1/2)$, since $z(1+d)\ge1$ in this case.
+Lowering $a,c$ in $T$ to $1/2,z$ and subtracting nine times the bound gives
+\[
+ (1-b)(4-2z-d)+(1-d)(2-d)+(7-8d)(z-1/2)\ge0 .
+\]
+The last term is at least $-(1-d)/2$ because $0\le z-1/2\le(1-d)/2$.
+This proves the bound in~\eqref{eq:sharp} (\LeanProof{eq:sharp}),
+and the limiting family in~\eqref{eq:larger} shows that it is sharp.
+
+\section{Linear hashing with adjacent side information}\label{sec:hash}
+
+Return to the kernel~\eqref{eq:weights}. A public random seed selects a
+linear map of the target block. An observer knows the seed and either the
+preceding or the following context. We ask how many output bits meet a
+given tolerance for distance from uniform.
+
+Draw an $\ell\times n$ binary matrix $A$ uniformly and independently
+of the source, including matrices of every rank. Write $U_\ell$ for an
+independent uniform string of length $\ell$. With $m=p$ and arithmetic
+over $\mathbb F_2$, define
+\[
+ \Delta_\pm(\ell)=d_{\rm TV}\big((AW,A,S_\pm),(U_\ell,A,S_\pm)\big),
+ \qquad d_{\rm TV}(P,Q)=\tfrac12\sum_x|P(x)-Q(x)|.
+\]
+Two distinct inputs collide with probability $2^{-\ell}$. The leftover
+hash lemma~\cite[Lemma 2.4]{dodis} bounds $\Delta_\pm(\ell)$ by
+$\tfrac12\sqrt{2^\ell G_\pm(n)}$, which can depend on direction.
+
+The collision estimate is independent of direction. Let $\nu$ be
+the distribution of $AW$ conditional on the seed and observation.
+Two independent draws from the conditional input distribution agree
+with average probability $C(n)$. When they differ they still hash to
+the same output with probability $2^{-\ell}$ over the seed. Hence
+\[
+ \mathbb E\sum_y(\nu(y)-2^{-\ell})^2
+ = C(n)+2^{-\ell}(1-C(n))-2^{-\ell}
+ = (1-2^{-\ell})C(n).
+\]
+The Cauchy inequality gives $\Delta_\pm(\ell)\le\tfrac12\sqrt{(2^\ell-1)C(n)}$.
+To distinguish the directions we need more than this second moment.
+For a single output bit with conditional bias $B=\nu(0)-\nu(1)$ we have
+$\mathbb E B^2=C(n)$, whereas the distance is $\mathbb E|B|/2$.
+
+\subsection{A bound for independent pairs}
+
+Take $k$ independent copies of a pair $(T,S)$, with $T$ two bits and $S$
+a finite observation. The target consists of all $k$ pairs, and the
+observer sees all $k$ observations. For the interleaved source these
+are the pairs at positions $(i,k+i)$ and their adjacent triples in each
+copy. We suppress the direction and write $\Delta(\ell)$ for the
+distance in this experiment.
+
+For a uniform two-bit mask $a$ independent of $(T,S)$, put
+\[
+ X_s(a)=\left|\mathbb E[(-1)^{a\cdot T}\mid S=s]\right|,\qquad
+ b=\mathbb E_{s,a}X_s(a),\qquad
+ d=\mathbb E_s\left(\mathbb E_a\sqrt{X_s(a)}\right)^2 .
+\]
+In the square defining $d$, the two masks are independent and the
+observation $s$ is shared.
+
+\begin{proposition}\label{prop:hash}
+For $\ell\ge1$ let $t=2^\ell-1$. Then
+\begin{equation}\label{eq:hash}
+ \frac12\left(t b^k-\binom{t}{2}d^k\right)
+ \le \Delta(\ell)\le \frac12 t b^k .
+\end{equation}
+For a single output bit the two bounds coincide and $\Delta(1)=b^k/2$.
+\end{proposition}
+
+\begin{proof}
+For each seed and observation, take the conditional output distribution $\nu$
+and define the bias of every nonzero parity $u\in\bits^\ell$ by
+$\widehat \nu(u)=\sum_y(-1)^{u\cdot y}\nu(y)$ and $Z_u=|\widehat \nu(u)|$.
+Projection onto parity $u$ gives a bit at distance $Z_u/2$ from fair.
+The upper estimate by the sum of biases is the Walsh bound
+of Tomasi, Meneghetti and Sala~\cite[Theorem 1]{tomasi}.
+Indeed, Fourier inversion gives
+\[
+ \nu(y)-2^{-\ell}=2^{-\ell}\sum_{u\ne0}(-1)^{u\cdot y}\widehat \nu(u),
+ \qquad
+ \max_u Z_u\le 2d_{\rm TV}(\nu,U_\ell)\le\sum_u Z_u .
+\]
+To compare the maximum with the sum, choose one maximizing index.
+The pairs containing it already account for all the other terms in the
+sum of pairwise minima. Thus, with pairs counted once,
+\begin{equation}\label{eq:overlap}
+ \sum_u Z_u-\max_u Z_u
+ \le\sum_{u<v}\min(Z_u,Z_v)\le\sum_{u<v}\sqrt{Z_u Z_v}.
+\end{equation}
+Lean proves the first inequality for every finite list of natural numbers (\LeanProof{eq:overlap}).
+
+For each $u\ne0$ the mask $u^\top A$ is uniform. Distinct nonzero binary
+vectors $u,v$ are linearly independent. On each uniform column of $A$
+the two inner products are independent fair bits. Thus $u^\top A$ and
+$v^\top A$ are independent uniform masks, even given the observations.
+The absolute bias of a parity factors over the independent pairs, so
+\[
+ \mathbb E Z_u=b^k,\qquad \mathbb E\sqrt{Z_uZ_v}=d^k\quad(u\ne v).
+\]
+Averaging the conditional bounds now gives~\eqref{eq:hash}, since there
+are $t$ parities and $\binom{t}{2}$ unordered pairs.
+\end{proof}
+
+\subsection{Maximum output length in each direction}
+
+Interleave $k$ copies of~\eqref{eq:weights}, with $n=2k$ and $m=3k$.
+For $0<\varepsilon<1$ define
+\[
+ L_\pm(k,\varepsilon)=\max\{\ell\ge0:\Delta_\pm(\ell)\le\varepsilon\}.
+\]
+Zero output bits give distance zero. Projecting away the last output bit
+and the last row of the seed gives the experiment with one fewer row,
+so the distance is nondecreasing. For a fixed seed the output has at most
+$2^{2k}$ possible values. Thus the distance is at least $1-2^{2k-\ell}$
+and the maximum is finite.
+
+\begin{theorem}\label{thm:outputs}
+For the uniform public matrix, the maximum output lengths are
+\[
+\begin{array}{c|c|cc}
+ k & \varepsilon & L_+(k,\varepsilon)& L_-(k,\varepsilon)\\ \hline
+ 80&2^{-64}&11&16\\
+ 160&2^{-128}&21&32
+\end{array}
+\]
+With $b_+=2433/4624$ and $b_-=307/612$, as $k\to\infty$,
+\begin{equation}\label{eq:scaling}
+ L_\pm(k,2^{-4k/5})=k(-\log b_\pm-4/5)+O(1).
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+For one copy keep the target pair in chronological order. Use superscripts
+on $X_s$ to distinguish the two directions. Within each
+group of four words from Section~\ref{sec:two} subtract the mass of odd
+parities from that of even ones and take the absolute value. Summing over
+the eight triples gives the following table (\LeanProof{prop:hash}).
+\[
+\begin{array}{lrrrr}
+\toprule
+ a & 00 & 01 & 10 & 11\\
+\midrule
+ 20808\,\mathbb E_s X_s^+(a)&20808&6324&8568&8094\\
+ 20808\,\mathbb E_s X_s^-(a)&20808&8568&8178&4198\\
+\bottomrule
+\end{array}
+\]
+Averaging over the four masks gives the stated $b_\pm$. For $k$ copies
+the corresponding means are $b_\pm^k$ (\LeanProof{eq:hash}).
+For the 128-bit target in Table~\ref{tab:128}, this gives
+$\Delta_-(1)\simeq3.34\cdot10^{-20}<2^{-64}<
+\Delta_+(1)\simeq7.09\cdot10^{-19}$ (\LeanProof{sec:hash}).
+
+In either direction the numbers $x_{s,a}=2601X_s(a)$ are integers.
+For an upper bound on $d$ use
+\begin{equation}\label{eq:round}
+ d=\frac{\sum_s(\sum_a\sqrt{x_{s,a}})^2}{8\cdot16\cdot2601},
+ \qquad
+ \sqrt{x}\le\frac{1+\lfloor\sqrt{10^6 x}\rfloor}{1000}.
+\end{equation}
+Summing the rounded squares gives the rational bounds
+$d_+<0.464$ and $d_-<0.426$ (\LeanProof{eq:round}).
+
+Use these rational ceilings in the lower bound in~\eqref{eq:hash}.
+In each row of Table~\ref{tab:lengths}, the upper bound at the proposed
+length is below the tolerance and the lower bound one bit later is above
+it. Monotonicity proves the finite claims (\LeanProof{tab:lengths}).
+
+\begin{table}[!ht]
+\centering
+\caption{Bounds divided by the tolerance $\varepsilon=2^{-4k/5}$, rounded
+to four decimal places. The comparisons use exact fractions.}
+\label{tab:lengths}
+\begin{tabular}{rlrrr}
+\toprule
+ $k$ & Public context & $L$ & Upper at $L$ & Lower at $L+1$\\
+\midrule
+ 80 & Preceding & 11 & 0.9246 & 1.6876\\
+ 80 & Following & 16 & 0.6491 & 1.1197\\
+ 160 & Preceding & 21 & 0.8557 & 1.7048\\
+ 160 & Following & 32 & 0.8427 & 1.6536\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+For the asymptotic claim write $R=-\log b-4/5$ in either direction.
+With $D$ the corresponding rational ceiling we have
+$16b^5<1$ and $D^5<16b^{10}$ (\LeanProof{eq:scaling}).
+Equivalently, $0<R<\log(b/D)$. For $\ell=kR+O(1)$ the relative
+correction in~\eqref{eq:hash} is at most $(t-1)(D/b)^k/2$, which tends
+to zero. At $\ell_0=\lfloor kR+1\rfloor$ the upper bound is at most
+$2^{-4k/5}$. At $\ell_0+2$ the upper bound divided by this tolerance
+is at least $2-o(1)$, so the lower bound eventually exceeds the
+tolerance too. Thus $L$ is eventually either $\ell_0$ or $\ell_0+1$.
+\end{proof}
+
+The difference $L_--L_+$ grows as $k\log(b_+/b_-)+O(1)$ for this
+decreasing tolerance, about $0.06889$ bits per copy. The same proof
+works for $\varepsilon_k=2^{-\alpha k}$ whenever $\alpha>0$ and
+$0<-\log b_\pm-\alpha<\log(b_\pm/d_\pm)$ in both directions. In that case
+replace $4/5$ by $\alpha$ in~\eqref{eq:scaling}.
+
+At tolerance $2^{-128}$ the observer sees 480 bits adjacent to a uniform
+320-bit block. Moving the observation from before the block to after it
+allows eleven additional output bits. This comparison averages over a
+uniform public matrix of each size. It leaves the optimal length over
+all extractors undetermined.
+
+\subsection{Full row rank and the entropy bound}
+
+Both conclusions of Theorem~\ref{thm:outputs} hold if the seed is
+uniform over matrices of full row rank, with $\ell\le 2k$.
+Indeed, rank failure requires $u^\top A=0$ for some nonzero $u$.
+A union bound gives failure probability at most $(2^\ell-1)2^{-2k}$.
+The distance is an average over the public seed of numbers in $[0,1]$,
+so conditioning on full row rank changes it by at most this probability.
+A mask can vanish on one pair even when the rows are independent.
+
+At both lengths tested in each row of Table~\ref{tab:lengths} the change
+is less than $\varepsilon/32$, while each bound clears the tolerance by
+more than $\varepsilon/20$. For $\ell=kR+O(1)$ the change is
+$o(2^{-4k/5})$ since $R<2-4/5$. At $\ell_0-1$ and $\ell_0+2$ the
+normalized upper and lower bounds are at most $1/2$ and at least
+$2-o(1)$, respectively, so the same asymptotic formula follows.
+Monotonicity still holds because every
+independent ordered list of rows admits the same number of extensions
+by one further independent row.
+
+At $k=160$ the conditional min-entropies are about $158.17$ and $162.36$
+bits, respectively, by~\eqref{eq:product}. To certify even one bit at
+$\varepsilon=2^{-128}$ the min-entropy bound in Section~\ref{sec:hash}
+would require $255$ bits. The exact lengths come from the mean absolute
+parity biases $b_\pm$. The bounds in~\eqref{eq:hash} show why those
+means determine the answer when the pairwise correction is small.
+
+\appendix
+\section{Variation of the two rates}\label{sec:robust}
+
+To vary the four probabilities while keeping the alternating cycle optimal,
+assign the following weights to the contexts $000,\ldots,111$ in order
+\[
+  z=(27,47,33,35,41,44,31,33).
+\]
+On each edge $u\to v$ of transition probability $P_{uv}$, the source
+in~\eqref{eq:weights} satisfies
+\begin{equation}\label{eq:potential}
+  P_{uv}z_v\le r z_u,\qquad r=36/51 .
+\end{equation}
+The rows give $51(rz_u-P_{uv}z_v)$ for appending zero and one, respectively
+(\LeanProof{eq:potential}).
+\[
+\begin{array}{c|rrrrrrrr}
+ u&000&001&010&011&100&101&110&111\\ \hline
+ 0&135&1593&204&857&936&0&9&10\\
+ 1&32&12&0&6&19&1479&60&759
+\end{array}
+\]
+Equality holds precisely on the two alternating edges. Multiplication around
+a cycle cancels the vertex weights, so only this simple cycle attains $r$.
+
+Write $(A,B,C,D)=(q_{00},q_{01},q_{10},q_{11})$ and now allow small
+perturbations of all four parameters. Set $r=\sqrt{(1-B)(1-C)}$ and replace
+$z_{101}$ by $rz_{010}/(1-C)$. Both equalities in~\eqref{eq:potential} are preserved,
+and the other fourteen inequalities stay strict by continuity. For the reverse graph, read the vertices backwards and use
+reciprocal weights. Indeed, uniformity of triples gives the same probability
+on the reversed edge. In either direction the normalized edge factors
+$P_{uv}z_v/(r z_u)$ equal one on the alternating cycle and are at most
+some common $\rho<1$ elsewhere, throughout a sufficiently small neighborhood.
+
+\begin{lemma}\label{lem:stable}
+For all these kernels, in both directions, $r^{-n}g_n$ has period two
+from a common finite time onwards.
+\end{lemma}
+
+\begin{proof}
+From any context we can reach $010$ in three steps and alternate thereafter.
+The product of normalized factors on this path is bounded below by a
+positive constant independent of the length and kernel, since all transition
+probabilities stay bounded away from zero. On every path the product of
+the factors differs from its probability divided by $r^n$ only by the ratio
+of the final and initial vertex weights. These ratios are uniformly bounded
+above and away from zero.
+
+Consequently every optimal path of length at least three has normalized
+factor product at least some common $c\in(0,1]$. If it uses $j$ edges
+off the cycle, then $c\le\rho^j$, so $j\le N=\lfloor\log c/\log\rho\rfloor$.
+Without two consecutive cycle edges it could contain at most $N+1$ cycle
+edges. For $n\ge\max\{3,2N+2\}$ we can therefore delete a complete turn
+from an optimal path of length $n+2$ or insert one into an optimal path
+of length $n$. Each operation preserves the endpoints and the normalized
+probability, giving equality of the normalized maxima.
+\end{proof}
+
+By the lemma the rate is $h=-\log r$ throughout the neighborhood.
+The common starting time reduces the strict comparisons for $n\ge2$ to a
+finite list of continuous inequalities. All persist on a smaller neighborhood.
+
+With $C=24/51$ fixed, restrict the neighborhood so that $A>1/2$ and
+$B,C,D<1/2$ as at~\eqref{eq:weights}. The one-bit success probability in
+either direction is then $(A+3-B-C-D)/4$. To make it equal to $r$, set
+\begin{equation}\label{eq:surface}
+ D=A+3-B-C-4r.
+\end{equation}
+Varying $B$ changes $h=-\log r$ with nonzero derivative. At fixed $B$,
+varying $A$ changes the Shannon rate. Indeed, writing $\hb(x)$ for the
+entropy of a Bernoulli variable of parameter $x$, uniformity of triples gives
+\[
+ \hs=\tfrac14\bigl(\hb(A)+\hb(B)+\hb(C)+\hb(D)\bigr),\qquad
+ \frac{\partial\hs}{\partial A}
+ =\tfrac14\log\frac{(1-A)(1-D)}{AD}.
+\]
+At~\eqref{eq:weights} the logarithm has argument $760/403$.
+The inverse function theorem therefore gives an open set around the
+rate pair $(\hs,h)\simeq(0.776348,0.502500)$. Interleaving preserves both
+rates, completing the proof of Theorem~\ref{thm:main}.
+
+\section{Periodicity for a fixed observation}\label{sec:period}
+
+For a source as in Section~\ref{sec:task}, let $Z$ be a finite observation of
+the initial context, independent of the future given that context. Each candidate word of length $n\ge p$ fixes a context $v$ through
+its first $p$ bits. With $g_j(v)$ the best
+$j$-bit probability from $v$, the optimum is
+\begin{equation}\label{eq:prefix}
+ G_Z(n)=\sum_z\max_{v\in\bits^p}
+       \Prb(Z=z,X_1^p=v)\,g_{n-p}(v).
+\end{equation}
+The context graph is strongly connected, so the cyclicity theorem gives
+eventual periodicity of $2^{jh}g_j$~\cite{context,csr}. Equation~\eqref{eq:prefix}
+transfers the same period to $2^{nh}G_Z(n)$ simultaneously for all such
+observations. On each residue class the error per bit eventually equals a constant
+divided by $n$.
+
+\Needspace{20\baselineskip}
+\section{Exact checks}
+
+The script \texttt{verify.py} checks Lemma~\ref{lem:integer} from the
+forward graph alone. Let $R_n(i,j)$ be the largest product of transition
+numerators on a path of length $n$ from triple $i$ to triple $j$, or zero
+if no path exists. Repeated squaring uses
+\[
+ R_{a+b}(i,j)=\max_l R_a(i,l)R_b(l,j).
+\]
+The row and column maxima recover the forward and backward vectors
+through length $36$. For the latter, reverse the bits of each index.
+Uniform endpoint masses cancel when conditioning on the last triple.
+
+For Section~\ref{sec:sharp} the script enumerates all five-bit words
+for each of the $9^4$ kernels with $q_{ij}\in\{0,1/8,\ldots,1\}$.
+It compares the two sums of maxima with the grouped formulas and
+checks~\eqref{eq:sharp} on this grid.
+
+On the interleaved source it groups words by both ends for $k\le3$
+and $n\le8$. It also
+checks~\eqref{eq:hash} by counting outputs for every one-row matrix
+for $k\le3$ and every two-row matrix for $k\le2$. Integer square roots
+and rational arithmetic give the comparisons in Table~\ref{tab:lengths}.
+Appendix~\ref{sec:proofs} describes the Lean checks.
+
+\begin{thebibliography}{9}
+\small\raggedright\setlength{\itemsep}{0pt}\setlength{\parsep}{0pt}
+\bibitem{dodis}
+Y. Dodis, R. Ostrovsky, L. Reyzin and A. Smith,
+\href{https://doi.org/10.1137/060651380}{Fuzzy extractors: How to generate strong keys from biometrics and other noisy data},
+\emph{SIAM J. Comput.} 38 (2008), 97--139.
+\bibitem{ellison}
+C. J. Ellison, J. R. Mahoney and J. P. Crutchfield,
+\href{https://doi.org/10.1007/s10955-009-9808-z}{Prediction, retrodiction, and the amount of information stored in the present},
+\emph{J. Stat. Phys.} 136 (2009), 1005--1034.
+\bibitem{ml}
+J. Blanco-Romero, V. Lorenzo, F. Almenares Mendoza and D. D\'iaz-S\'anchez,
+\href{https://doi.org/10.3390/e27020156}{Machine learning predictors for min-entropy estimation},
+\emph{Entropy} 27 (2025), 156.
+\bibitem{skorski}
+M. Skorski and O. G\"unl\"u,
+\href{https://eprint.iacr.org/2026/2783}{Bridging correlation measures and unpredictability: Sharp bounds and insights for TRNG validation},
+Cryptology ePrint Archive, Report 2026/2783 (2026).
+\bibitem{fixed}
+J. Blanco-Romero,
+\href{https://hexagonmath.org/2612.02918v2}{Min-entropy at fixed block probabilities and Shannon rate},
+Hexagon 2612.02918v2 (2026).
+\bibitem{kamath}
+S. Kamath and S. Verd\'u,
+\href{https://doi.org/10.1109/ISIT.2016.7541386}{Estimation of entropy rate and R\'enyi entropy rate for Markov chains},
+\emph{Proc. IEEE ISIT} (2016), 685--689.
+\bibitem{context}
+J. Blanco-Romero and F. Almenares Mendoza,
+\href{https://fj-blanco.github.io/research/binary-context-min-entropy/}{On the min-entropy asymptotics of binary context graphs},
+preprint (2026).
+\bibitem{csr}
+S. Sergeev and H. Schneider,
+\href{https://doi.org/10.1090/S0002-9947-2012-05605-4}{CSR expansions of matrix powers in max algebra},
+\emph{Trans. Amer. Math. Soc.} 364 (2012), 5969--5994.
+\bibitem{tomasi}
+A. Tomasi, A. Meneghetti and M. Sala,
+\href{https://arxiv.org/abs/1502.01494v2}{Code generator matrices as RNG conditioners},
+arXiv:1502.01494v2 (2017).
+\end{thebibliography}
+\Needspace{.90\textheight}
+\section{Lean proof index}\label{sec:proofs}
+
+The Lean source is attached to this PDF and identified by the first twelve
+digits of its SHA-256 digest. Click a line number to open the proof on
+GitHub or a declaration to return to the corresponding step in the paper.
+
+\medskip
+\noindent\texttt{BlockGuessing.lean}\hfill
+Lean 4.36.0\quad\texttt{\LeanVersion}
+\par\smallskip\hrule
+{\small
+% BEGIN generated Lean index
+\LeanRow{sec:two}{Guess.pairs}{\href{https://github.com/fj-blanco/min-entropy-reversal/blob/60a807e4d12e0dc45f03f0e3a0a908c48d88b5a0/lean/BlockGuessing.lean\#L41}{line 41}}{All eight maxima in each direction, their sums and the two-bit baseline.}
+\LeanRow{eq:words}{Words.guessing}{\href{https://github.com/fj-blanco/min-entropy-reversal/blob/60a807e4d12e0dc45f03f0e3a0a908c48d88b5a0/lean/BlockGuessing.lean\#L494}{line 494}}{The word masses normalize in both directions. The row maxima give the recurrence at every length.}
+\LeanRow{lem:integer}{Guess.certificate}{\href{https://github.com/fj-blanco/min-entropy-reversal/blob/60a807e4d12e0dc45f03f0e3a0a908c48d88b5a0/lean/BlockGuessing.lean\#L48}{line 48}}{Both vector returns, both extrema with their attaining indices, and the two strict rational comparisons.}
+\LeanRow{eq:integer}{Guess.allLengths}{\href{https://github.com/fj-blanco/min-entropy-reversal/blob/60a807e4d12e0dc45f03f0e3a0a908c48d88b5a0/lean/BlockGuessing.lean\#L107}{line 107}}{Homogeneity propagates the two vector returns. The strict bounds hold for every length from two onward.}
+\LeanRow{eq:product}{Guess.interleave}{\href{https://github.com/fj-blanco/min-entropy-reversal/blob/60a807e4d12e0dc45f03f0e3a0a908c48d88b5a0/lean/BlockGuessing.lean\#L260}{line 260}}{For finite tables of integer masses, the sum of row maxima factors across independent copies.}
+\LeanRow{eq:split}{Guess.cutoff}{\href{https://github.com/fj-blanco/min-entropy-reversal/blob/60a807e4d12e0dc45f03f0e3a0a908c48d88b5a0/lean/BlockGuessing.lean\#L169}{line 169}}{For the explicit recurrence, the products agree through the first round and straddle the baseline thereafter, for all copy counts.}
+\LeanRow{prop:history}{History.gain}{\href{https://github.com/fj-blanco/min-entropy-reversal/blob/60a807e4d12e0dc45f03f0e3a0a908c48d88b5a0/lean/BlockGuessing.lean\#L388}{line 388}}{At the stated rational parameter the two scores coincide at all odd lengths. Their ratio at every positive even length is 261/220.}
+\LeanRow{eq:larger}{Gap.products}{\href{https://github.com/fj-blanco/min-entropy-reversal/blob/60a807e4d12e0dc45f03f0e3a0a908c48d88b5a0/lean/BlockGuessing.lean\#L578}{line 578}}{The maximizing products for rational parameters after clearing denominators.}
+\LeanRow{eq:overlap}{Extract.maximum}{\href{https://github.com/fj-blanco/min-entropy-reversal/blob/60a807e4d12e0dc45f03f0e3a0a908c48d88b5a0/lean/BlockGuessing.lean\#L523}{line 523}}{For integer lists, the sum is at most the maximum plus all pairwise minima.}
+\LeanRow{prop:hash}{Parity.biases}{\href{https://github.com/fj-blanco/min-entropy-reversal/blob/60a807e4d12e0dc45f03f0e3a0a908c48d88b5a0/lean/BlockGuessing.lean\#L296}{line 296}}{Both rows of the bias table, computed from the five-bit word masses in chronological order.}
+\LeanRow{eq:hash}{Parity.powers}{\href{https://github.com/fj-blanco/min-entropy-reversal/blob/60a807e4d12e0dc45f03f0e3a0a908c48d88b5a0/lean/BlockGuessing.lean\#L316}{line 316}}{The absolute sum over all tuples of independent signed masses gives the two rational powers for any number of copies.}
+\LeanRow{eq:round}{Extract.rounding}{\href{https://github.com/fj-blanco/min-entropy-reversal/blob/60a807e4d12e0dc45f03f0e3a0a908c48d88b5a0/lean/BlockGuessing.lean\#L539}{line 539}}{All 64 squared comparisons and the two upper bounds on sums of rounded squares.}
+\LeanRow{tab:lengths}{Extract.cutoffs}{\href{https://github.com/fj-blanco/min-entropy-reversal/blob/60a807e4d12e0dc45f03f0e3a0a908c48d88b5a0/lean/BlockGuessing.lean\#L560}{line 560}}{The eight comparisons with margins for full row rank.}
+\LeanRow{eq:scaling}{Extract.rates}{\href{https://github.com/fj-blanco/min-entropy-reversal/blob/60a807e4d12e0dc45f03f0e3a0a908c48d88b5a0/lean/BlockGuessing.lean\#L569}{line 569}}{The strict rational inequalities placing both rates in the stated interval.}
+\LeanRow{sec:hash}{Parity.threshold}{\href{https://github.com/fj-blanco/min-entropy-reversal/blob/60a807e4d12e0dc45f03f0e3a0a908c48d88b5a0/lean/BlockGuessing.lean\#L323}{line 323}}{Exact comparisons of the two one-bit errors with the stated tolerance after substitution of the powers.}
+\LeanRow{eq:potential}{Rates.edges}{\href{https://github.com/fj-blanco/min-entropy-reversal/blob/60a807e4d12e0dc45f03f0e3a0a908c48d88b5a0/lean/BlockGuessing.lean\#L419}{line 419}}{All sixteen signed differences at the explicit kernel, before perturbing the transition probabilities.}
+\LeanRow{eq:sharp}{Sharp.ratio}{\href{https://github.com/fj-blanco/min-entropy-reversal/blob/60a807e4d12e0dc45f03f0e3a0a908c48d88b5a0/lean/BlockGuessing.lean\#L709}{line 709}}{The grouped two-bit scores satisfy the ratio bound for all rational parameters.}
+% END generated Lean index
+}
+
+\subsection*{Scope of the checks}
+Lean proves Lemma~\ref{lem:integer} in full. For Theorem~\ref{thm:main}
+it derives the recurrence from word masses and checks the cutoff for the
+explicit kernel. The stationary model, rate limits, short conditional
+lists, minimal order and perturbation argument rely on the written proofs.
+So do the general interval in Proposition~\ref{prop:history}, the probability
+and Fourier arguments in Proposition~\ref{prop:hash} and the passage from
+the finite bounds to output lengths in Theorem~\ref{thm:outputs}. The
+ratio check in Section~\ref{sec:sharp} starts from the grouped scores.
+
+Run \texttt{python3 scripts/check.py} with the pinned toolchain.
+The axiom audit covers all 43 theorems. Lemma~\ref{lem:integer} uses no
+axioms. The only axioms used elsewhere are \texttt{propext} and
+\texttt{Quot.sound}. Nanoda checks the exported proof terms independently.
+
+% The versioned auxiliary file is created by pdfLaTeX for the PDF attachment.
+\begin{filecontents*}{\jobname-\LeanVersion.lean}
+import Std
+
+/-! Exact calculations for Finite-Block Min-Entropy under Time Reversal.
+    All probabilities are represented by integer numerators. -/
+namespace Guess
+
+/-- Entries in binary order, from 000 to 111. -/
+structure V where
+  a : Nat
+  b : Nat
+  c : Nat
+  d : Nat
+  e : Nat
+  f : Nat
+  g : Nat
+  h : Nat
+  deriving DecidableEq
+
+def scale (s : Nat) (x : V) : V :=
+  ⟨s*x.a, s*x.b, s*x.c, s*x.d, s*x.e, s*x.f, s*x.g, s*x.h⟩
+
+def total (x : V) := x.a+x.b+x.c+x.d+x.e+x.f+x.g+x.h
+
+/-- Equation (6). The second row of four entries has oldest bit one. -/
+def step (rev : Bool) (x : V) : V :=
+  let b := if rev then 24 else 3
+  let c := if rev then 3 else 24
+  ⟨max (31*x.a) (20*x.b), max (b*x.c) ((51-b)*x.d),
+   max (c*x.e) ((51-c)*x.f), max (13*x.g) (38*x.h),
+   max (31*x.b) (20*x.a), max (b*x.d) ((51-b)*x.c),
+   max (c*x.f) ((51-c)*x.e), max (13*x.h) (38*x.g)⟩
+
+def v (rev : Bool) : Nat → V
+  | 0 => ⟨1,1,1,1,1,1,1,1⟩
+  | n+1 => step rev (v rev n)
+
+def sum (rev : Bool) (n : Nat) := total (v rev n)
+def base (n : Nat) := 8 * 36^n
+
+/-- The group maxima in Section 3.1, in context order. -/
+theorem pairs :
+    v false 2 = ⟨961,1824,1296,1444,1488,1296,1152,1026⟩ ∧
+    v true 2 = ⟨961,1152,1296,1444,837,1296,1488,1824⟩ ∧
+    sum false 2 = 10487 ∧ base 2 = 10368 ∧ sum true 2 = 10298 := by
+  decide +kernel
+
+/-- lem:integer. Cross multiplication keeps all comparisons exact. -/
+theorem certificate :
+    v false 22 = scale (36^2) (v false 20) ∧
+    v true 36 = scale (36^2) (v true 34) ∧
+    (∀ i : Fin 20, 153876607 * base (i.val+2) ≤ 153055008 * sum false (i.val+2)) ∧
+    (∀ i : Fin 34, 5184 * sum true (i.val+2) ≤ 5149 * base (i.val+2)) ∧
+    153876607 * base 21 = 153055008 * sum false 21 ∧
+    5184 * sum true 2 = 5149 * base 2 ∧
+    201 * 153055008 < 200 * 153876607 ∧ 200 * 5149 < 199 * 5184 := by
+  set_option maxRecDepth 8192 in
+    set_option maxHeartbeats 4000000 in
+      decide +kernel
+
+theorem distribute (s a b : Nat) : max (s*a) (s*b) = s * max a b := by
+  rcases Nat.le_total a b with h | h
+  · rw [Nat.max_eq_right h, Nat.max_eq_right (Nat.mul_le_mul_left s h)]
+  · rw [Nat.max_eq_left h, Nat.max_eq_left (Nat.mul_le_mul_left s h)]
+
+theorem homogeneous (r : Bool) (s : Nat) (x : V) :
+    step r (scale s x) = scale s (step r x) := by
+  have move (a b u w : Nat) : max (a*(s*u)) (b*(s*w)) = s * max (a*u) (b*w) := by
+    rw [Nat.mul_left_comm a s, Nat.mul_left_comm b s, distribute]
+  simp only [step, scale, move]
+
+theorem totalScale (s : Nat) (x : V) : total (scale s x) = s * total x := by
+  simp only [total, scale, Nat.mul_add]
+
+/-- From a single return, all subsequent vectors have the same two-step scaling. -/
+theorem propagate (r : Bool) (t : Nat) (h : v r (t+2) = scale (36^2) (v r t))
+    (n : Nat) (hn : t ≤ n) : v r (n+2) = scale (36^2) (v r n) := by
+  obtain ⟨m, rfl⟩ := Nat.exists_eq_add_of_le hn
+  clear hn
+  induction m with
+  | zero => exact h
+  | succ m ih =>
+    change step r (v r (t+m+2)) = scale (36^2) (step r (v r (t+m)))
+    rw [ih, homogeneous]
+
+theorem baseStep (n : Nat) : base (n+2) = 36^2 * base n := by
+  simp only [base, Nat.pow_add]
+  ac_rfl
+
+theorem extend (r : Bool) (t : Nat) (ht : 2 ≤ t) (h : v r (t+2) = scale (36^2) (v r t))
+    (P : Nat → Nat → Prop)
+    (stable : ∀ a b, P a b → P (1296*a) (1296*b))
+    (init : ∀ n, 2 ≤ n → n < t+2 → P (sum r n) (base n))
+    (n : Nat) (hn : 2 ≤ n) : P (sum r n) (base n) := by
+  induction n using Nat.strongRecOn with
+  | ind n ih =>
+    by_cases small : n < t+2
+    · exact init n hn small
+    · have hp := congrArg total (propagate r t h (n-2) (by omega))
+      have bs := baseStep (n-2)
+      rw [Nat.sub_add_cancel hn, totalScale] at hp
+      rw [Nat.sub_add_cancel hn] at bs
+      unfold sum
+      rw [hp, bs]
+      exact stable _ _ (ih (n-2) (by omega) (by omega))
+
+/-- Both strict bounds from Lemma 2 hold at every length from two onward. -/
+theorem allLengths (n : Nat) (hn : 2 ≤ n) :
+    201 * base n < 200 * sum false n ∧ 200 * sum true n < 199 * base n := by
+  constructor
+  · refine extend false 20 (by decide) certificate.1 (fun a b => 201*b < 200*a) (by intros; omega) ?_ n hn
+    intro m hm ht
+    have bound := certificate.2.2.1 ⟨m-2, by omega⟩
+    simp only [Nat.sub_add_cancel hm] at bound
+    have pos : 0 < base m := Nat.mul_pos (by decide) (Nat.pow_pos (by decide))
+    omega
+  · refine extend true 34 (by decide) certificate.2.1 (fun a b => 200*a < 199*b) (by intros; omega) ?_ n hn
+    intro m hm ht
+    have bound := certificate.2.2.2.1 ⟨m-2, by omega⟩
+    simp only [Nat.sub_add_cancel hm] at bound
+    have pos : 0 < base m := Nat.mul_pos (by decide) (Nat.pow_pos (by decide))
+    omega
+
+/-- All path masses are positive, in particular on the all-zero path. -/
+theorem positive (r : Bool) (n : Nat) : 0 < sum r n := by
+  have ha : 0 < (v r n).a := by
+    induction n with
+    | zero => exact Nat.zero_lt_one
+    | succ n ih =>
+      change 0 < max (31*(v r n).a) (20*(v r n).b)
+      exact Nat.lt_of_lt_of_le (Nat.mul_pos (by decide) ih) (Nat.le_max_left _ _)
+  unfold sum total
+  omega
+
+/-- Numerators for k copies, s of which contribute one additional bit. -/
+def rounds (f : Nat → Nat) (k j s : Nat) := (f j)^(k-s) * (f (j+1))^s
+
+theorem interpolate (f g : Nat → Nat) (k j s : Nat) (hs : s < k)
+    (same : ∀ i, i ≤ 1 → f i = g i)
+    (better : ∀ i, 2 ≤ i → f i < g i)
+    (pos : ∀ i, 0 < f i) :
+    (j*k+s ≤ k → rounds f k j s = rounds g k j s) ∧
+    (k < j*k+s → rounds f k j s < rounds g k j s) := by
+  unfold rounds
+  match j with
+  | 0 =>
+    simp [same 0 (by decide), same 1 (by decide), Nat.not_lt_of_ge (Nat.le_of_lt hs)]
+  | 1 =>
+    simp only [Nat.one_mul, same 1 (by decide)]
+    constructor
+    · intro h
+      have : s = 0 := by omega
+      simp [this]
+    · intro h
+      have pg : 0 < g 1 := by rw [← same 1 (by decide)]; exact pos _
+      exact Nat.mul_lt_mul_of_pos_left (Nat.pow_lt_pow_left (better 2 (by decide))
+        (by omega)) (Nat.pow_pos pg)
+  | j+2 =>
+    rw [Nat.add_mul]
+    constructor
+    · intro h
+      omega
+    · intro _
+      have h₁ := Nat.pow_lt_pow_left (better (j+2) (by omega)) (show k-s ≠ 0 by omega)
+      have h₂ := Nat.pow_le_pow_left (Nat.le_of_lt (better (j+2+1) (by omega))) s
+      exact Nat.lt_of_lt_of_le (Nat.mul_lt_mul_of_pos_right h₁ (Nat.pow_pos (pos _)))
+        (Nat.mul_le_mul_left _ h₂)
+
+/-- eq:flat and eq:split, for the explicit kernel after the product reduction. -/
+theorem cutoff (k j s : Nat) (hs : s < k) :
+    (j*k+s ≤ k → rounds (sum false) k j s = rounds base k j s ∧
+                   rounds base k j s = rounds (sum true) k j s) ∧
+    (k < j*k+s → rounds (sum true) k j s < rounds base k j s ∧
+                   rounds base k j s < rounds (sum false) k j s) := by
+  have forward := interpolate base (sum false) k j s hs
+    (by intro i h; match i with
+        | 0 => decide
+        | 1 => decide
+        | _+2 => omega)
+    (by intro i h; have := (allLengths i h).1; omega)
+    (fun _ => Nat.mul_pos (by decide) (Nat.pow_pos (by decide)))
+  have backward := interpolate (sum true) base k j s hs
+    (by intro i h; match i with
+        | 0 => decide
+        | 1 => decide
+        | _+2 => omega)
+    (by intro i h; have := (allLengths i h).2; omega)
+    (positive true)
+  exact ⟨fun h => ⟨(forward.1 h).symm, (backward.1 h).symm⟩,
+         fun h => ⟨backward.2 h, forward.2 h⟩⟩
+end Guess
+
+namespace Guess
+
+/- Rows of a finite table are indexed by observations. The columns in each
+   row contain joint word masses multiplied by a common denominator. -/
+def peak : List Nat → Nat
+  | [] => 0
+  | x :: xs => max x (peak xs)
+
+def score (rows : List (List Nat)) := (rows.map peak).sum
+
+def cross {α β γ : Type} (f : α → β → γ) (xs : List α) (ys : List β) :=
+  xs.flatMap fun x => ys.map (f x)
+
+theorem peakAppend (xs ys : List Nat) :
+    peak (xs ++ ys) = max (peak xs) (peak ys) := by
+  induction xs with
+  | nil => simp [peak]
+  | cons x xs ih => simp only [List.cons_append, peak, ih, Nat.max_assoc]
+
+theorem peakScale (s : Nat) (xs : List Nat) :
+    peak (xs.map (s * ·)) = s * peak xs := by
+  induction xs with
+  | nil => simp [peak]
+  | cons x xs ih => simp only [List.map_cons, peak, ih, distribute]
+
+theorem peakProduct (xs ys : List Nat) :
+    peak (cross (· * ·) xs ys) = peak xs * peak ys := by
+  induction xs with
+  | nil => simp [cross, peak]
+  | cons x xs ih =>
+    change peak ((ys.map (x * ·)) ++ cross (· * ·) xs ys) = max x (peak xs) * peak ys
+    rw [peakAppend, peakScale, ih, Nat.mul_comm x, Nat.mul_comm (peak xs),
+        distribute, Nat.mul_comm]
+
+/-- Distribute a nonnegative multiplicative weight over a Cartesian product. -/
+theorem sumCross {α : Type} (f : α → α → α) (w : α → Nat)
+    (h : ∀ a b, w (f a b) = w a * w b) (xs ys : List α) :
+    ((cross f xs ys).map w).sum = (xs.map w).sum * (ys.map w).sum := by
+  have row (x : α) (zs : List α) :
+      ((zs.map (f x)).map w).sum = w x * (zs.map w).sum := by
+    induction zs with
+    | nil => simp
+    | cons z zs ih => simp only [List.map_cons, List.sum_cons, h, ih, Nat.mul_add]
+  induction xs with
+  | nil => simp [cross]
+  | cons x xs ih =>
+    change (((ys.map (f x)) ++ cross f xs ys).map w).sum = _
+    rw [List.map_append, List.sum_append, row, ih, List.map_cons, List.sum_cons, Nat.add_mul]
+
+def joint := cross (cross (fun a b : Nat => a*b))
+
+/-- The averaged row maximum of a product of two finite joint laws. -/
+theorem independent (xs ys : List (List Nat)) :
+    score (joint xs ys) = score xs * score ys :=
+  sumCross _ peak peakProduct xs ys
+
+def repeatTable (xs : List (List Nat)) : Nat → List (List Nat)
+  | 0 => [[1]]
+  | k+1 => joint (repeatTable xs k) xs
+
+theorem repeated (xs : List (List Nat)) (k : Nat) :
+    score (repeatTable xs k) = score xs ^ k := by
+  induction k with
+  | zero => rfl
+  | succ k ih => rw [repeatTable, independent, ih, Nat.pow_succ]
+
+/-- eq:product, for the two groups of independent finite tables,
+    before division by the product of their common denominators. -/
+theorem interleave (xs ys : List (List Nat)) (k s : Nat) :
+    score (joint (repeatTable xs (k-s)) (repeatTable ys s)) =
+      score xs ^ (k-s) * score ys ^ s := by
+  rw [independent, repeated, repeated]
+
+end Guess
+
+namespace Parity
+
+/-- Numerator of P(d | abc) with denominator 51. Bits in chronological order. -/
+def weight (a b c d : Nat) : Nat :=
+  let copy := if b = 0 then (if c = 0 then 31 else 3) else (if c = 0 then 24 else 13)
+  if a = d then copy else 51-copy
+
+/-- Five-bit joint numerator with denominator 8 * 51^2. The observed
+    triple is coded by s. In the reverse experiment the target comes first. -/
+def mass (rev : Bool) (s i : Nat) : Nat :=
+  let a := s / 4
+  let b := s / 2 % 2
+  let c := s % 2
+  let x := i / 2
+  let y := i % 2
+  if rev then weight x y a b * weight y a b c
+  else weight a b c x * weight b c x y
+
+def signed (rev : Bool) (mask s : Nat) : Int :=
+  ((List.range 4).map fun i =>
+    let p : Int := mass rev s i
+    if (mask / 2 * (i / 2) + mask % 2 * (i % 2)) % 2 = 0 then p else -p).sum
+
+def byMask (rev : Bool) (a : Nat) := (List.range 8).map (signed rev a)
+def absolute (xs : List Int) := (xs.map Int.natAbs).sum
+def table (rev : Bool) := (List.range 4).map fun a => absolute (byMask rev a)
+def entries (rev : Bool) := (List.range 4).flatMap (byMask rev)
+
+/-- The four mean absolute biases in each direction, multiplied by 20808. -/
+theorem biases : table false = [20808,6324,8568,8094] ∧
+                  table true = [20808,8568,8178,4198] := by
+  decide +kernel
+
+/-- Signed masses for all tuples of independent masks and triples. -/
+def products (xs : List Int) : Nat → List Int
+  | 0 => [1]
+  | k+1 => Guess.cross (· * ·) (products xs k) xs
+
+theorem factor (xs : List Int) (k : Nat) :
+    absolute (products xs k) = absolute xs ^ k := by
+  induction k with
+  | zero => rfl
+  | succ k ih =>
+    have step := Guess.sumCross (· * ·) Int.natAbs Int.natAbs_mul (products xs k) xs
+    change absolute (products xs (k+1)) = absolute (products xs k) * absolute xs at step
+    rw [step, ih, Nat.pow_succ]
+
+/-- eq:hash, one-bit absolute parity sum after the independence reduction.
+    Divide the sums by 2 * (4 * 20808)^k to get the two TV distances. -/
+theorem powers (k : Nat) :
+    absolute (products (entries false) k) * 4624^k = 2433^k * (4*20808)^k ∧
+    absolute (products (entries true) k) * 612^k = 307^k * (4*20808)^k := by
+  rw [factor, factor, ← Nat.mul_pow, ← Nat.mul_pow, ← Nat.mul_pow, ← Nat.mul_pow]
+  constructor <;> apply congrArg (fun x : Nat => x^k) <;> decide +kernel
+
+/-- The two exact comparisons with 2^(-64) in Section 7. -/
+theorem threshold :
+    2^64 * 307^64 < 2 * 612^64 ∧ 2 * 4624^64 < 2^64 * 2433^64 := by
+  decide +kernel
+
+end Parity
+
+namespace History
+
+/-- At v = 11/20 the repeat numerators from E and F are 11 and 18.
+    Both components are multiplied by 20^n. -/
+def nextPair (x : Nat × Nat) : Nat × Nat :=
+  (max (11*x.1) (9*x.2), max (18*x.1) (2*x.2))
+
+def best : Nat → Nat × Nat
+  | 0 => (1,1)
+  | n+1 => nextPair (best n)
+
+/-- Scores below have common denominator 3 * 20^n. -/
+def one : Nat → Nat
+  | 0 => 3
+  | n+1 => max (40*(best n).1) (20*(best n).2)
+
+def two (n : Nat) := 2*(best n).1 + (best n).2
+
+def times (t : Nat) (x : Nat × Nat) : Nat × Nat := (t*x.1, t*x.2)
+
+theorem linear (n : Nat) (t : Nat) (x : Nat × Nat)
+    (h : best n = times t x) : best (n+1) = times t (nextPair x) := by
+  have move (a b u w : Nat) : max (a*(t*u)) (b*(t*w)) = t * max (a*u) (b*w) := by
+    rw [Nat.mul_left_comm a t, Nat.mul_left_comm b t, Guess.distribute]
+  rw [best, h]
+  simp only [nextPair, times, move]
+
+theorem vectors (j : Nat) :
+    best (2*j+1) = times (162^j) (11,18) ∧
+    best (2*j+2) = times (162^j) (162,198) := by
+  induction j with
+  | zero => decide
+  | succ j ih =>
+    rw [Nat.mul_succ]
+    have odd := linear _ _ _ ih.2
+    have even := linear _ _ _ odd
+    constructor
+    · rw [odd, Nat.pow_succ]
+      simp only [times, Nat.mul_assoc]
+      rfl
+    · rw [even, Nat.pow_succ]
+      simp only [times, Nat.mul_assoc]
+      rfl
+
+theorem single (j : Nat) :
+    one (2*j+1) = 40 * 162^j ∧ one (2*j+2) = 440 * 162^j := by
+  constructor
+  · cases j with
+    | zero => decide
+    | succ j =>
+      rw [Nat.mul_succ, one, (vectors j).2, Nat.pow_succ]
+      simp only [times]
+      omega
+  · rw [show 2*j+2 = 2*j+1+1 by omega, one, (vectors j).1]
+    simp only [times]
+    omega
+
+/-- The example after prop:history. Both informed scores are equal at
+    every odd length, and at even lengths their ratio is 261 / 220. -/
+theorem gain (j : Nat) :
+    one 1 = 40 ∧ two 1 = 40 ∧ one 2 = 440 ∧ two 2 = 522 ∧
+    one (2*j+1) = two (2*j+1) ∧
+    one (2*j+2) = 440 * 162^j ∧ two (2*j+2) = 522 * 162^j ∧
+    220 * two (2*j+2) = 261 * one (2*j+2) := by
+  refine ⟨by decide, by decide, by decide, by decide, ?_, (single j).2, ?_, ?_⟩
+  · rw [(single j).1, two, (vectors j).1]
+    simp only [times]
+    omega
+  · rw [two, (vectors j).2]
+    simp only [times]
+    omega
+  · rw [(single j).2, two, (vectors j).2]
+    simp only [times]
+    omega
+
+end History
+
+namespace Rates
+
+/-- Vertex weights in binary order as in Appendix A. -/
+def z : List Int := [27,47,33,35,41,44,31,33]
+
+/-- Signed subtraction is essential here. A truncated natural difference
+    could turn a violation into an apparent equality. -/
+def slack (d u : Nat) : Int :=
+  let v := 2*(u%4)+d
+  let w : Int := Parity.weight (u/4) (u/2%2) (u%2) d
+  36*z[u]! - w*z[v]!
+
+/-- eq:potential at the explicit kernel, before perturbation. -/
+theorem edges :
+    (List.range 8).map (slack 0) = [135,1593,204,857,936,0,9,10] ∧
+    (List.range 8).map (slack 1) = [32,12,0,6,19,1479,60,759] := by
+  decide +kernel
+
+end Rates
+
+namespace Words
+
+/-- All words in reading order. In the reverse direction both the triple and
+    the target are read from right to left. -/
+def words : Nat → List (List Bool)
+  | 0 => [[]]
+  | n+1 => (words n).map (false :: ·) ++ (words n).map (true :: ·)
+
+/-- Always evaluate the transition on the *chronological* four bits. -/
+def edge (rev a b c d : Bool) :=
+  if rev then Parity.weight d.toNat c.toNat b.toNat a.toNat
+  else Parity.weight a.toNat b.toNat c.toNat d.toNat
+
+/-- Product of transition numerators for a particular target word.
+    Divide by 51^n conditionally, or by 8 * 51^n for the joint mass. -/
+def mass (rev a b c : Bool) : List Bool → Nat
+  | [] => 1
+  | d :: rest => edge rev a b c d * mass rev b c d rest
+
+def row (rev a b c : Bool) (n : Nat) := (words n).map (mass rev a b c)
+
+def atTriple (x : Guess.V) (a b c : Bool) : Nat :=
+  match a, b, c with
+  | false, false, false => x.a
+  | false, false, true  => x.b
+  | false, true, false  => x.c
+  | false, true, true   => x.d
+  | true, false, false  => x.e
+  | true, false, true   => x.f
+  | true, true, false   => x.g
+  | true, true, true    => x.h
+
+theorem splitRow (r a b c : Bool) (n : Nat) :
+    row r a b c (n+1) =
+      (row r b c false n).map (edge r a b c false * ·) ++
+      (row r b c true n).map (edge r a b c true * ·) := by
+  simp only [row, words, List.map_append, List.map_map, Function.comp_def, mass]
+
+theorem scaledSum (s : Nat) (xs : List Nat) :
+    (xs.map (s * ·)).sum = s * xs.sum := by
+  induction xs with
+  | nil => simp
+  | cons x xs ih => simp only [List.map_cons, List.sum_cons, Nat.mul_add, ih]
+
+theorem normalized (r a b c : Bool) (n : Nat) :
+    (row r a b c n).sum = 51^n := by
+  induction n generalizing a b c with
+  | zero => rfl
+  | succ n ih =>
+    have h : edge r a b c false + edge r a b c true = 51 := by
+      cases r <;> cases a <;> cases b <;> cases c <;> decide
+    rw [splitRow, List.sum_append, scaledSum, scaledSum, ih, ih, ← Nat.add_mul, h,
+        Nat.pow_succ, Nat.mul_comm]
+
+theorem peakRow (r a b c : Bool) (n : Nat) :
+    Guess.peak (row r a b c n) = atTriple (Guess.v r n) a b c := by
+  induction n generalizing a b c with
+  | zero => cases a <;> cases b <;> cases c <;> rfl
+  | succ n ih =>
+    rw [splitRow, Guess.peakAppend, Guess.peakScale, Guess.peakScale, ih, ih, Guess.v]
+    cases r <;> cases a <;> cases b <;> cases c <;> first | rfl | exact Nat.max_comm _ _
+
+def rows (r : Bool) (n : Nat) :=
+  (words 3).map fun bits =>
+    row r (bits[0]!) (bits[1]!) (bits[2]!) n
+
+/-- eq:integer. All eight conditional rows normalize. The stationary
+    sum of maxima is obtained directly from the word products. -/
+theorem guessing (r : Bool) (n : Nat) :
+    (∀ a b c, (row r a b c n).sum = 51^n) ∧
+    Guess.score (rows r n) = Guess.sum r n := by
+  refine ⟨fun a b c => normalized r a b c n, ?_⟩
+  let f := fun a b c => row r a b c n
+  change Guess.score [f false false false, f false false true, f false true false,
+    f false true true, f true false false, f true false true, f true true false,
+    f true true true] = _
+  simp only [f, Guess.score, List.map_cons, List.map_nil, List.sum_cons,
+    List.sum_nil, Nat.add_zero, peakRow, atTriple, Guess.sum, Guess.total, Nat.add_assoc]
+
+end Words
+
+namespace Extract
+
+/-- Pairwise minima before the estimate by geometric means. -/
+def overlaps : List Nat → Nat
+  | [] => 0
+  | x :: xs => (xs.map (min x)).sum + overlaps xs
+
+theorem cover (x : Nat) (xs : List Nat) :
+    min x (Guess.peak xs) ≤ (xs.map (min x)).sum := by
+  induction xs with
+  | nil => simp [Guess.peak]
+  | cons y ys ih =>
+    simp only [Guess.peak, List.map_cons, List.sum_cons]
+    omega
+
+/-- The pointwise bound on a list of biases cleared of a common denominator. -/
+theorem maximum (xs : List Nat) : xs.sum ≤ Guess.peak xs + overlaps xs := by
+  induction xs with
+  | nil => simp [Guess.peak, overlaps]
+  | cons x xs ih =>
+    have h := cover x xs
+    rw [List.sum_cons, Guess.peak, overlaps]
+    omega
+
+/-- Outward square-root rounding, in thousandths. -/
+def x (r : Bool) (s a : Nat) := (Parity.signed r a s).natAbs
+def up (r : Bool) (s a : Nat) := Nat.sqrt (10^6 * x r s a) + 1
+def squareSum (r : Bool) :=
+  ((List.range 8).map fun s => (((List.range 4).map (up r s)).sum)^2).sum
+
+/-- eq:round. Each rounded root strictly dominates the true root.
+    Compare the sum of the eight squares to the rational ceilings for d. -/
+theorem rounding :
+    (∀ r : Bool, ∀ s : Fin 8, ∀ a : Fin 4,
+      10^6 * x r s.val a.val < (up r s.val a.val)^2) ∧
+    1000 * squareSum false < 464 * (8*16*2601*10^6) ∧
+    1000 * squareSum true < 426 * (8*16*2601*10^6) := by
+  set_option maxRecDepth 8192 in
+    set_option maxHeartbeats 4000000 in
+      decide +kernel
+
+/-- With b = p/q and d bounded by c/1000, the upper bound at l is
+    below 19/20 of 2^(-h) and the lower bound at l+1 exceeds 21/20 of it.
+    Rank failure costs at most 1/32 of that tolerance at both lengths.
+    Move the correction to the right before clearing denominators. -/
+def tests (p q c k h l : Nat) : Bool :=
+  let t := 2^l-1
+  let u := 2^(l+1)-1
+  decide (h+l+1+5 ≤ 2*k) &&
+    decide (20*2^h*t*p^k < 19*2*q^k) &&
+    decide (21*2*q^k*1000^k + 20*2^h*(u*(u-1)/2)*c^k*q^k < 20*2^h*u*p^k*1000^k)
+
+/-- tab:lengths. Both tolerances with slack for full row rank. -/
+theorem cutoffs :
+    tests 2433 4624 464 80 64 11 = true ∧ tests 307 612 426 80 64 16 = true ∧
+    tests 2433 4624 464 160 128 21 = true ∧ tests 307 612 426 160 128 32 = true := by
+  decide +kernel
+
+/-- Integer comparisons equivalent to 0 < -log₂ b - 4/5 < log₂(b / (c/1000)). -/
+def rangeTest (p q c : Nat) : Bool :=
+  decide (16*p^5 < q^5) && decide (c^5*q^10 < 16*p^10*1000^5)
+
+theorem rates : rangeTest 2433 4624 464 = true ∧ rangeTest 307 612 426 = true := by
+  decide +kernel
+
+end Extract
+
+namespace Gap
+
+/-- For a = u/(2v), compare the two candidate products in each forward
+    class, in units of 1/(2v)^2. The backward choices are independent. -/
+theorem products (u v : Nat) (lo : v ≤ u) (hi : u ≤ 2*v) :
+    max (u*u) ((2*v-u)*v) + max (u*v) ((2*v-u)*u) + 2*max (v*u) (v*v)
+      = u*u + 3*(u*v) ∧
+    u*u + u*v + v*u + v*v = (u+v)^2 := by
+  have a : 2*v-u ≤ v := by omega
+  have b : (2*v-u)*v ≤ u*u := Nat.mul_le_mul (Nat.le_trans a lo) lo
+  have c : (2*v-u)*u ≤ u*v := by
+    rw [Nat.mul_comm u v]
+    exact Nat.mul_le_mul_right u a
+  rw [Nat.max_eq_left b, Nat.max_eq_left c, Nat.max_eq_left (Nat.mul_le_mul_left v lo)]
+  constructor
+  · rw [Nat.mul_comm v u]
+    omega
+  · rw [Nat.pow_two, Nat.add_mul, Nat.mul_add, Nat.mul_add]
+    ac_rfl
+
+end Gap
+
+namespace Sharp
+
+/-- All entries are best one-step probabilities scaled by 2h, hence in [h,2h].
+    E(t,b,c) is the excess for incoming (t,c) and outgoing (t,b).
+    Natural subtraction implements the positive part. -/
+def excess (h t b c : Nat) :=
+  (2*h*max t b - t*(t+b)) + (2*h*max t b - c*(t+b))
+
+def g (h t b c : Nat) := 2*h*b - c*(t+b)
+
+theorem localBounds (h t b c : Nat) (ht : h ≤ t) (th : t ≤ 2*h)
+    (hc : h ≤ c) (cb : c ≤ b) :
+    excess h t c b + g h t b c ≤ excess h t b c ∧
+    excess h t b c ≤ excess h t c b + g h t b c + h*(max t b - min t b) := by
+  have hb : h ≤ b := Nat.le_trans hc cb
+  have tc := Nat.mul_le_mul_left t (show 2*h ≤ t+c by omega)
+  have tb := Nat.mul_le_mul_left t (show 2*h ≤ t+b by omega)
+  have ct := Nat.mul_le_mul_left c (show 2*h ≤ t+b by omega)
+  have bc := Nat.mul_le_mul_left b (show 2*h ≤ t+c by omega)
+  have hl := Nat.mul_le_mul_right (t+b) ht
+  have cl := Nat.mul_le_mul_right (t+b) hc
+  have bl := Nat.mul_le_mul_right (t+c) hb
+  have htc := Nat.mul_le_mul_right (b-c) th
+  have ch := Nat.mul_le_mul_right (t+b) cb
+  have hu := Nat.mul_le_mul_left h cb
+  have hw := Nat.mul_le_mul_left t cb
+  have hm := Nat.mul_le_mul_left h ht
+  have hv := Nat.mul_le_mul_left h hb
+  unfold excess g
+  rcases Nat.le_total t b with u | u
+  · rw [Nat.max_eq_right u, Nat.min_eq_left u]
+    have he := Nat.mul_le_mul_left h u
+    rcases Nat.le_total t c with v | v
+    · rw [Nat.max_eq_right v]
+      simp only [Nat.two_mul, Nat.add_mul, Nat.mul_add, Nat.mul_sub] at *
+      simp only [Nat.mul_comm] at *
+      constructor <;> omega
+    · rw [Nat.max_eq_left v]
+      simp only [Nat.two_mul, Nat.add_mul, Nat.mul_add, Nat.mul_sub] at *
+      simp only [Nat.mul_comm] at *
+      constructor <;> omega
+  · rw [Nat.max_eq_left u, Nat.max_eq_left (Nat.le_trans cb u), Nat.min_eq_right u]
+    have he := Nat.mul_le_mul_left h u
+    simp only [Nat.two_mul, Nat.add_mul, Nat.mul_add, Nat.mul_sub] at *
+    simp only [Nat.mul_comm] at *
+    constructor <;> omega
+
+
+/-- The nonnegative product (2h-x)(2h-y), rearranged. -/
+theorem corner (h x y : Nat) (hx : x ≤ 2*h) (hy : y ≤ 2*h) :
+    h*x+h*x+(h*y+h*y) ≤ x*y+(h*h+h*h+(h*h+h*h)) := by
+  have p := Nat.mul_le_mul_right (2*h-x) hy
+  have q := Nat.mul_le_mul_right y hx
+  have w := Nat.mul_le_mul_right (2*h) hx
+  simp only [Nat.two_mul, Nat.add_mul, Nat.mul_add, Nat.mul_sub] at *
+  simp only [Nat.mul_comm] at *
+  omega
+
+def common (a b c d : Nat) := (a+b)*(a+c) + (d+b)*(d+c)
+
+/-- The signed difference of the two excesses is at most 1/9 of
+    the common contribution for all rational parameters with b ≥ c. -/
+theorem ninth (h a b c d : Nat) (ha : h ≤ a) (ah : a ≤ 2*h)
+    (hc : h ≤ c) (cb : c ≤ b) (bh : b ≤ 2*h) (hd : h ≤ d) (dh : d ≤ 2*h) :
+    9 * (excess h a b c + excess h d c b) ≤
+      common a b c d + 9 * (excess h a c b + excess h d b c) := by
+  have hb := Nat.le_trans hc cb
+  have ch := Nat.le_trans cb bh
+  have u := (localBounds h a b c ha ah hc cb).2
+  have v := (localBounds h d b c hd dh hc cb).1
+  have w := Nat.mul_le_mul_left h hc
+  have j := Nat.mul_le_mul_left h hb
+  have k := Nat.mul_le_mul_left h hd
+  have l := Nat.mul_le_mul_left h ha
+  have x := Nat.mul_le_mul_left h ah
+  have y := Nat.mul_le_mul_left h dh
+  have z := Nat.mul_le_mul_left h bh
+  unfold common
+  unfold g at u v
+  rcases Nat.le_total a b with s | s
+  · rw [Nat.max_eq_right s, Nat.min_eq_left s] at u
+    have m := Nat.mul_le_mul (Nat.add_le_add_right ha b) (Nat.add_le_add_right ha c)
+    have i := Nat.mul_le_mul_left h s
+    have n := Nat.mul_le_mul_left c ha
+    have a₁ := corner h b c bh ch
+    have a₂ := corner h d b dh bh
+    have a₃ := corner h d c dh ch
+    have a₄ := corner h d d dh dh
+    have a₅ := Nat.mul_le_mul_left c hd
+    have a₆ := Nat.mul_le_mul_left c hb
+    have a₇ := Nat.mul_le_mul hd hd
+    have a₈ := Nat.mul_le_mul hb hd
+    have a₉ := Nat.mul_le_mul_right (c-h) dh
+    have a₁₀ := Nat.mul_le_mul_left (2*h) hc
+    have a₁₁ := Nat.mul_le_mul_left d hc
+    simp only [Nat.two_mul, Nat.add_mul, Nat.mul_add, Nat.mul_sub] at *
+    simp only [Nat.mul_comm] at *
+    omega
+  · rw [Nat.max_eq_left s, Nat.min_eq_right s] at u
+    have m := Nat.mul_le_mul (show h+h ≤ a+b by omega) (show a+h ≤ a+c by omega)
+    have n := Nat.mul_le_mul (show h+h ≤ d+b by omega) (show h+h ≤ d+c by omega)
+    have p := Nat.mul_le_mul hc (show b+b ≤ a+b by omega)
+    have q := Nat.mul_le_mul_left h s
+    simp only [Nat.two_mul, Nat.add_mul, Nat.mul_add, Nat.mul_sub] at *
+    simp only [Nat.mul_comm] at *
+    omega
+
+
+/-- Eight times the two-bit optimum, scaled by the square of 2h. -/
+def aggregate (h a b c d : Nat) :=
+  common a b c d + excess h a b c + excess h d c b
+
+/-- The factor 10/9 after grouping the contexts. Swapping b,c reverses time. -/
+theorem ratio (h a b c d : Nat) (ha : h ≤ a) (ah : a ≤ 2*h)
+    (hb : h ≤ b) (bh : b ≤ 2*h) (hc : h ≤ c) (ch : c ≤ 2*h)
+    (hd : h ≤ d) (dh : d ≤ 2*h) :
+    9 * aggregate h a b c d ≤ 10 * aggregate h a c b d := by
+  have symmetry : common a c b d = common a b c d := by
+    unfold common
+    ac_rfl
+  unfold aggregate
+  rw [symmetry]
+  rcases Nat.le_total c b with cb | bc
+  · have bound := ninth h a b c d ha ah hc cb bh hd dh
+    omega
+  · have swapped := ninth h d c b a hd dh hb bc ch ha ah
+    have e : common d c b a = common a b c d := by
+      unfold common
+      ac_rfl
+    rw [e] at swapped
+    omega
+
+end Sharp
+\end{filecontents*}
+\embedfile[filespec=BlockGuessing.lean,mimetype=text/plain]{\jobname-\LeanVersion.lean}
+\end{document}

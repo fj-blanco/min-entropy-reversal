@@ -1,0 +1,106 @@
+Guess.pairs :
+  Guess.v false 2 = { a := 961, b := 1824, c := 1296, d := 1444, e := 1488, f := 1296, g := 1152, h := 1026 } ∧
+    Guess.v true 2 = { a := 961, b := 1152, c := 1296, d := 1444, e := 837, f := 1296, g := 1488, h := 1824 } ∧
+      Guess.sum false 2 = 10487 ∧ Guess.base 2 = 10368 ∧ Guess.sum true 2 = 10298
+Words.guessing (r : Bool) (n : Nat) :
+  (∀ (a b c : Bool), (Words.row r a b c n).sum = 51 ^ n) ∧ Guess.score (Words.rows r n) = Guess.sum r n
+Guess.certificate :
+  Guess.v false 22 = Guess.scale (36 ^ 2) (Guess.v false 20) ∧
+    Guess.v true 36 = Guess.scale (36 ^ 2) (Guess.v true 34) ∧
+      (∀ (i : Fin 20), 153876607 * Guess.base (↑i + 2) ≤ 153055008 * Guess.sum false (↑i + 2)) ∧
+        (∀ (i : Fin 34), 5184 * Guess.sum true (↑i + 2) ≤ 5149 * Guess.base (↑i + 2)) ∧
+          153876607 * Guess.base 21 = 153055008 * Guess.sum false 21 ∧
+            5184 * Guess.sum true 2 = 5149 * Guess.base 2 ∧ 201 * 153055008 < 200 * 153876607 ∧ 200 * 5149 < 199 * 5184
+Guess.allLengths (n : Nat) (hn : 2 ≤ n) :
+  201 * Guess.base n < 200 * Guess.sum false n ∧ 200 * Guess.sum true n < 199 * Guess.base n
+Guess.interleave (xs ys : List (List Nat)) (k s : Nat) :
+  Guess.score (Guess.joint (Guess.repeatTable xs (k - s)) (Guess.repeatTable ys s)) =
+    Guess.score xs ^ (k - s) * Guess.score ys ^ s
+Guess.cutoff (k j s : Nat) (hs : s < k) :
+  (j * k + s ≤ k →
+      Guess.rounds (Guess.sum false) k j s = Guess.rounds Guess.base k j s ∧
+        Guess.rounds Guess.base k j s = Guess.rounds (Guess.sum true) k j s) ∧
+    (k < j * k + s →
+      Guess.rounds (Guess.sum true) k j s < Guess.rounds Guess.base k j s ∧
+        Guess.rounds Guess.base k j s < Guess.rounds (Guess.sum false) k j s)
+History.gain (j : Nat) :
+  History.one 1 = 40 ∧
+    History.two 1 = 40 ∧
+      History.one 2 = 440 ∧
+        History.two 2 = 522 ∧
+          History.one (2 * j + 1) = History.two (2 * j + 1) ∧
+            History.one (2 * j + 2) = 440 * 162 ^ j ∧
+              History.two (2 * j + 2) = 522 * 162 ^ j ∧ 220 * History.two (2 * j + 2) = 261 * History.one (2 * j + 2)
+Gap.products (u v : Nat) (lo : v ≤ u) (hi : u ≤ 2 * v) :
+  max (u * u) ((2 * v - u) * v) + max (u * v) ((2 * v - u) * u) + 2 * max (v * u) (v * v) = u * u + 3 * (u * v) ∧
+    u * u + u * v + v * u + v * v = (u + v) ^ 2
+Extract.maximum (xs : List Nat) : xs.sum ≤ Guess.peak xs + Extract.overlaps xs
+Parity.biases : Parity.table false = [20808, 6324, 8568, 8094] ∧ Parity.table true = [20808, 8568, 8178, 4198]
+Parity.powers (k : Nat) :
+  Parity.absolute (Parity.products (Parity.entries false) k) * 4624 ^ k = 2433 ^ k * (4 * 20808) ^ k ∧
+    Parity.absolute (Parity.products (Parity.entries true) k) * 612 ^ k = 307 ^ k * (4 * 20808) ^ k
+Extract.rounding :
+  (∀ (r : Bool) (s : Fin 8) (a : Fin 4), 10 ^ 6 * Extract.x r ↑s ↑a < Extract.up r ↑s ↑a ^ 2) ∧
+    1000 * Extract.squareSum false < 464 * (8 * 16 * 2601 * 10 ^ 6) ∧
+      1000 * Extract.squareSum true < 426 * (8 * 16 * 2601 * 10 ^ 6)
+Extract.cutoffs :
+  Extract.tests 2433 4624 464 80 64 11 = true ∧
+    Extract.tests 307 612 426 80 64 16 = true ∧
+      Extract.tests 2433 4624 464 160 128 21 = true ∧ Extract.tests 307 612 426 160 128 32 = true
+Extract.rates : Extract.rangeTest 2433 4624 464 = true ∧ Extract.rangeTest 307 612 426 = true
+Parity.threshold : 2 ^ 64 * 307 ^ 64 < 2 * 612 ^ 64 ∧ 2 * 4624 ^ 64 < 2 ^ 64 * 2433 ^ 64
+Rates.edges :
+  List.map (Rates.slack 0) (List.range 8) = [135, 1593, 204, 857, 936, 0, 9, 10] ∧
+    List.map (Rates.slack 1) (List.range 8) = [32, 12, 0, 6, 19, 1479, 60, 759]
+Sharp.ratio (h a b c d : Nat) (ha : h ≤ a) (ah : a ≤ 2 * h) (hb : h ≤ b) (bh : b ≤ 2 * h) (hc : h ≤ c) (ch : c ≤ 2 * h)
+  (hd : h ≤ d) (dh : d ≤ 2 * h) : 9 * Sharp.aggregate h a b c d ≤ 10 * Sharp.aggregate h a c b d
+'Guess.pairs' does not depend on any axioms
+'Guess.certificate' does not depend on any axioms
+'Guess.distribute' depends on axioms: [propext]
+'Guess.homogeneous' depends on axioms: [propext]
+'Guess.totalScale' depends on axioms: [propext]
+'Guess.propagate' depends on axioms: [propext]
+'Guess.baseStep' depends on axioms: [propext]
+'Guess.extend' depends on axioms: [propext, Quot.sound]
+'Guess.allLengths' depends on axioms: [propext, Quot.sound]
+'Guess.positive' depends on axioms: [propext, Quot.sound]
+'Guess.interpolate' depends on axioms: [propext, Quot.sound]
+'Guess.cutoff' depends on axioms: [propext, Quot.sound]
+'Guess.peakAppend' depends on axioms: [propext]
+'Guess.peakScale' depends on axioms: [propext]
+'Guess.peakProduct' depends on axioms: [propext]
+'Guess.sumCross' depends on axioms: [propext]
+'Guess.independent' depends on axioms: [propext]
+'Guess.repeated' depends on axioms: [propext]
+'Guess.interleave' depends on axioms: [propext]
+'Parity.biases' does not depend on any axioms
+'Parity.factor' depends on axioms: [propext]
+'Parity.powers' depends on axioms: [propext]
+'Parity.threshold' does not depend on any axioms
+'History.linear' depends on axioms: [propext]
+'History.vectors' depends on axioms: [propext]
+'History.single' depends on axioms: [propext, Quot.sound]
+'History.gain' depends on axioms: [propext, Quot.sound]
+'Rates.edges' depends on axioms: [propext]
+'Words.splitRow' depends on axioms: [propext]
+'Words.scaledSum' depends on axioms: [propext]
+'Words.normalized' depends on axioms: [propext]
+'Words.peakRow' depends on axioms: [propext]
+'Words.guessing' depends on axioms: [propext]
+'Extract.cover' depends on axioms: [propext, Quot.sound]
+'Extract.maximum' depends on axioms: [propext, Quot.sound]
+'Extract.rounding' does not depend on any axioms
+'Extract.cutoffs' does not depend on any axioms
+'Extract.rates' does not depend on any axioms
+'Gap.products' depends on axioms: [propext, Quot.sound]
+'Sharp.localBounds' depends on axioms: [propext, Quot.sound]
+'Sharp.corner' depends on axioms: [propext, Quot.sound]
+'Sharp.ninth' depends on axioms: [propext, Quot.sound]
+'Sharp.ratio' depends on axioms: [propext, Quot.sound]
+
+Nanoda
+axiom propext {a b : Prop} : Iff a b → Eq a b
+
+axiom Quot.sound.{u} {α : Sort u} {r : α → α → Prop} {a b : α} : r a b → Eq (Quot.mk r a) (Quot.mk r b)
+
+Checked 2080 declarations with no errors
