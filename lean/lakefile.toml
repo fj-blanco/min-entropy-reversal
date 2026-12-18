@@ -1,0 +1,5 @@
+name = "BlockGuessing"
+defaultTargets = ["BlockGuessing"]
+
+[[lean_lib]]
+name = "BlockGuessing"
